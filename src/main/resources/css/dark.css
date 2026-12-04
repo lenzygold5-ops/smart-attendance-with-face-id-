@@ -1,0 +1,229 @@
+/* Dark mode overrides, loaded after app.css. */
+
+.root {
+    -color-bg: #0B1220;
+    -color-surface: #111A2B;
+    -color-surface-muted: #172236;
+    -color-text: #E7ECF5;
+    -color-muted: #94A3B8;
+    -color-subtle: #64748B;
+    -color-border: #223049;
+    -color-primary: #6366F1;
+    -color-primary-hover: #818CF8;
+    -color-primary-soft: #252456;
+    -color-sidebar: #070D18;
+    -color-success: #34D399;
+    -color-warning: #FBBF24;
+    -color-danger: #F87171;
+    -color-info: #60A5FA;
+}
+
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, #070D18 0%, #0C1525 100%);
+}
+
+.topbar {
+    -fx-background-color: -color-surface;
+}
+
+.secondary-button:hover {
+    -fx-border-color: #334155;
+}
+
+.icon-button:hover {
+    -fx-background-color: #1B273C;
+}
+
+.avatar {
+    -fx-background-color: linear-gradient(to bottom right, #312E81, #1E1B4B);
+    -fx-border-color: #4338CA;
+}
+
+.avatar-text {
+    -fx-text-fill: #C7D2FE;
+}
+
+.form-label {
+    -fx-text-fill: #CBD5E1;
+}
+
+.text-field,
+.password-field,
+.combo-box,
+.date-picker,
+.text-area {
+    -fx-background-color: #0D1626;
+    -fx-border-color: -color-border;
+    -fx-text-fill: -color-text;
+}
+
+.text-area .content {
+    -fx-background-color: #0D1626;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -color-text;
+}
+
+.table-row-cell,
+.table-row-cell:odd {
+    -fx-background-color: -color-surface;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #172236;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #252456;
+}
+
+.table-cell {
+    -fx-text-fill: -color-text;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #0E1726;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #334155;
+}
+
+.stat-icon {
+    -fx-background-color: #1A2440;
+}
+
+.accent-indigo .stat-icon {
+    -fx-background-color: rgba(99, 102, 241, 0.16);
+}
+
+.accent-emerald .stat-icon {
+    -fx-background-color: rgba(16, 185, 129, 0.14);
+}
+
+.accent-amber .stat-icon {
+    -fx-background-color: rgba(245, 158, 11, 0.14);
+}
+
+.accent-sky .stat-icon {
+    -fx-background-color: rgba(59, 130, 246, 0.15);
+}
+
+.accent-rose .stat-icon {
+    -fx-background-color: rgba(244, 63, 94, 0.15);
+}
+
+.badge-success {
+    -fx-background-color: rgba(16, 185, 129, 0.16);
+    -fx-text-fill: #6EE7B7;
+}
+
+.badge-warning {
+    -fx-background-color: rgba(245, 158, 11, 0.16);
+    -fx-text-fill: #FCD34D;
+}
+
+.badge-danger {
+    -fx-background-color: rgba(239, 68, 68, 0.16);
+    -fx-text-fill: #FCA5A5;
+}
+
+.badge-info {
+    -fx-background-color: rgba(59, 130, 246, 0.16);
+    -fx-text-fill: #93C5FD;
+}
+
+.badge-muted {
+    -fx-background-color: #1A2436;
+    -fx-text-fill: #94A3B8;
+}
+
+.form-error {
+    -fx-background-color: rgba(239, 68, 68, 0.12);
+    -fx-border-color: rgba(239, 68, 68, 0.35);
+    -fx-text-fill: #FCA5A5;
+}
+
+.login-form-side {
+    -fx-background-color: -color-surface;
+}
+
+.role-toggle:selected {
+    -fx-background-color: #1E2A41;
+}
+
+.demo-box {
+    -fx-background-color: #0D1626;
+}
+
+.demo-button {
+    -fx-background-color: #111A2B;
+}
+
+.demo-hint {
+    -fx-text-fill: #64748B;
+}
+
+.notification-footer {
+    -fx-background-color: #0D1626;
+}
+
+.notification-popup {
+    -fx-background-color: -color-surface;
+}
+
+.toast {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+    -fx-border-radius: 11;
+}
+
+.warning-banner {
+    -fx-background-color: rgba(245, 158, 11, 0.10);
+    -fx-border-color: rgba(245, 158, 11, 0.30);
+}
+
+.warning-banner .label {
+    -fx-text-fill: #FCD34D;
+}
+
+.info-banner {
+    -fx-background-color: rgba(59, 130, 246, 0.10);
+    -fx-border-color: rgba(59, 130, 246, 0.28);
+}
+
+.info-banner .label {
+    -fx-text-fill: #93C5FD;
+}
+
+.hint-box {
+    -fx-background-color: #0D1626;
+}
+
+.sample-pill {
+    -fx-background-color: #0D1626;
+}
+
+.sample-pill.done {
+    -fx-background-color: rgba(16, 185, 129, 0.14);
+    -fx-border-color: rgba(16, 185, 129, 0.35);
+    -fx-text-fill: #6EE7B7;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #223049;
+}
+
+.app-dialog .header-panel {
+    -fx-background-color: #0D1626;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-text-fill: -color-text;
+}
+
+.dark .app-dialog .content.label,
+.app-dialog .content.label {
+    -fx-text-fill: -color-muted;
+}

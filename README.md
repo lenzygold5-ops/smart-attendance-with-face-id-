@@ -1,0 +1,271 @@
+# Smart Campus Assistant
+
+A complete desktop campus portal for students and administrators, built with JavaFX and
+MySQL. It combines course registration, results and GPA, attendance tracking, face
+recognition check-in, QR backup passes, analytics and PDF reporting in one application.
+
+The project ships with a portable MySQL server and a first-run demo dataset so the whole
+system can be explored immediately.
+
+---
+
+## Feature tour
+
+### Student portal
+- Secure sign-in and self-registration with BCrypt password hashing.
+- Dashboard with CGPA, attendance, registered courses and low-attendance alerts.
+- Course registration and dropping, with duplicate and registration-window checks.
+- Results, semester GPA, CGPA and degree classification on the Nigerian 5-point scale.
+- Attendance history, per-course percentages and low-attendance warnings.
+- Face enrollment for sign-in and in-class attendance; attendance itself is marked by a
+  lecturer in the Face Check-in Kiosk, never by the student from this page.
+- Signed QR backup passes for days when the camera is unavailable.
+- In-app notifications, dark mode and a responsive JavaFX interface.
+
+### Administrator portal
+- Campus overview with student, course, registration and attendance totals, plus an
+  attendance-rate and unknown-face KPI.
+- Enrolment-by-level bar chart and attendance-status pie chart.
+- Student directory with search, create/edit/delete, profile dialog and cascading deletion.
+- Course catalogue management (create, edit, search, delete).
+- Attendance administration with filters, manual entry, QR check-in and deletion.
+- Grade administration with edit/delete and result recording for registered students.
+- PDF centre for transcripts, attendance reports and one-page student summaries.
+- Face check-in kiosk that marks students present automatically.
+- Staff administration: super admins create sub-admins, and each staff member can enrol a
+  Face ID for password-free sign-in.
+
+---
+
+## Technology
+
+| Layer | Choice |
+| --- | --- |
+| Language / runtime | Java 21 |
+| UI | JavaFX 21 (programmatic views, CSS themes) |
+| Database | MySQL 8.4 (portable instance included) |
+| Data access | JDBC with `mysql-connector-j` |
+| Passwords | BCrypt (`jbcrypt`) |
+| Face recognition | JavaCV + OpenCV LBPH and Haar cascade |
+| PDF reports | OpenPDF |
+| QR codes | ZXing |
+| Build | Maven |
+| Tests | JUnit 5 + live-MySQL smoke test |
+
+---
+
+## Quick start
+
+### 1. Start the database
+
+From the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\start-db.ps1
+```
+
+The portable MySQL instance listens on `127.0.0.1:3307`. Its data lives in
+`tools\mysql-data`, so it does not interfere with any MySQL already installed on the
+machine.
+
+### 2. Run the application
+
+Double-click `run.bat`, or run:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.1.3\jbr"
+.\tools\apache-maven-3.9.16\bin\mvn.cmd javafx:run
+```
+
+`run.bat` detects the bundled Maven and the IntelliJ runtime automatically.
+
+### 3. Sign in
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Student | `student@campus.edu` or `CSC/2024/001` | `student123` |
+| Administrator | `admin` or `admin@campus.edu` | `admin123` |
+
+The demo student starts with results, a CGPA of about 4.25 and roughly 73% attendance,
+including a course below the 75% threshold.
+
+New students can register from the sign-in screen and start with a clean record.
+
+---
+
+## Academic rules
+
+### Grading scale
+
+| Score | Grade | Grade points |
+| --- | --- | --- |
+| 70–100 | A | 5 |
+| 60–69 | B | 4 |
+| 50–59 | C | 3 |
+| 45–49 | D | 2 |
+| 40–44 | E | 1 |
+| 0–39 | F | 0 |
+
+- GPA = sum(grade point × credit unit) / sum(credit units).
+- Classification: First Class ≥ 4.50, Second Class Upper ≥ 3.50,
+  Second Class Lower ≥ 2.40, Third Class ≥ 1.50, otherwise Pass.
+
+### Attendance
+
+- Statuses are **Present**, **Late** and **Absent**.
+- Late arrivals count as attended.
+- The warning threshold is 75%; it is configurable in `app.properties`.
+- Attendance is recorded once per student, course and date; changing the status updates
+  the existing record.
+- Low-attendance notifications are generated at most once per course per day.
+
+---
+
+## Face ID and QR backup
+
+### Face enrollment
+
+1. Open **Face ID** from the student sidebar (or use the "Set up Face ID after creating my
+   account" checkbox while registering).
+2. Capture face samples. The student flow captures 30 automatic samples by default; the
+   staff flow captures 5 samples and stores them in a separate staff model.
+3. The model trains automatically once enough samples exist.
+4. Students sign in with **Sign in with Face ID**, but attendance can only be marked by the
+   lecturer from the admin **Face Kiosk**.
+
+Face models are stored under `data/face_model.yml`, images under `data/faces`, and the
+Haar cascade is extracted from the application resources on first use. A working webcam
+and the Windows x86_64 OpenCV natives are required for live recognition. The rest of the
+application works without a camera.
+
+### QR backup
+
+- Generate a pass from the student **Attendance** page.
+- A pass is an HMAC-signed token valid only for the current day.
+- An administrator can paste the token into **Attendance → QR check-in** to mark the
+  student present.
+- Treat the QR secret in `app.properties` as deployment configuration and change it for
+  production use.
+
+---
+
+## Reports
+
+The admin **Reports** page generates branded PDFs into `data/reports`:
+
+- **Academic transcript** — results grouped by semester, semester GPAs, CGPA and
+  classification.
+- **Attendance report** — per-course summary and the full check-in log.
+- **Student summary** — a one-page academic and attendance overview.
+
+Reports open with the system PDF viewer from the same page.
+
+---
+
+## Project structure
+
+```text
+SmartCampusAssistant/
+├─ pom.xml
+├─ run.bat
+├─ database/schema.sql            Canonical MySQL schema
+├─ src/main/java/com/smartcampus/
+│  ├─ App.java                    JavaFX application entry point
+│  ├─ Launcher.java               Non-modular launcher
+│  ├─ dao/                        JDBC data access objects
+│  ├─ db/                         Connection bootstrap and demo seeding
+│  ├─ model/                      Records and enums
+│  ├─ service/                    Auth, GPA, attendance, QR, face, reports
+│  ├─ ui/                         Student screens and application shell
+│  ├─ ui/admin/                   Administrator screens
+│  └─ util/                       Config, session, theme, passwords
+├─ src/main/resources/
+│  ├─ css/app.css, css/dark.css
+│  ├─ db.properties, app.properties
+│  └─ opencv/haarcascade_frontalface_default.xml
+├─ src/test/java/                 Unit and integration tests
+├─ data/                          Face models, face images and generated PDFs
+└─ tools/                         Portable Maven, MySQL and helper scripts
+```
+
+---
+
+## Configuration
+
+### Database
+
+`src/main/resources/db.properties` points at the portable server:
+
+```properties
+db.url=jdbc:mysql://127.0.0.1:3307/smart_campus?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+db.user=campus_app
+db.password=campus123
+```
+
+Environment variables override the file without rebuilding:
+
+- `SMART_CAMPUS_DB_URL`
+- `SMART_CAMPUS_DB_USER`
+- `SMART_CAMPUS_DB_PASSWORD`
+
+The first application start creates the database if needed, runs `database/schema.sql`
+and seeds the admin, catalogue and demo student. To start over, stop MySQL, delete
+`tools\mysql-data`, and follow the setup steps again.
+
+### Application
+
+`src/main/resources/app.properties` controls the institution name, demo data, attendance
+warning threshold, face confidence threshold, camera index, storage paths and QR secret.
+
+---
+
+## Building and testing
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.1.3\jbr"
+
+# Compile
+.\tools\apache-maven-3.9.16\bin\mvn.cmd -DskipTests compile
+
+# Unit tests + live database smoke test
+.\tools\apache-maven-3.9.16\bin\mvn.cmd test
+
+# Package
+.\tools\apache-maven-3.9.16\bin\mvn.cmd -DskipTests package
+```
+
+The test suite covers grading boundaries, GPA weighting, attendance percentages,
+password hashing, QR signing/validation, and an end-to-end student lifecycle against
+MySQL (registration, login, course registration, attendance, notifications, QR check-in,
+grade updates, PDF generation and cascading deletion). Database tests are skipped
+automatically when MySQL is not reachable.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| App says the database is not reachable | Run `tools\start-db.ps1`, then press **Retry connection**. |
+| Port 3307 is already in use | Stop the other MySQL instance or change the port in `tools\my.ini`, `db.properties` and `src/main/resources/db.properties`. |
+| `JAVA_HOME` or JavaFX errors | Point `JAVA_HOME` at a JDK 21+ installation and rerun `run.bat`. |
+| Camera does not start | Check that no other application is using the webcam; change `face.camera.index` if needed. |
+| Face recognition rejects a student | Re-enroll with more samples in even lighting; adjust `face.confidence.threshold` only if necessary. |
+| Reports folder is empty | Generate a report from the admin **Reports** page; files are written to `data/reports`. |
+
+---
+
+## Security notes
+
+This is a teaching and demonstration project. Before production use:
+
+- change the demo passwords and the QR signing secret;
+- use a dedicated database account with a strong password;
+- serve MySQL over TLS and restrict network access;
+- store face images and biometric data according to your institution's privacy policy;
+- replace the bundled demo database with backed-up production data.
+
+---
+
+Built as a complete implementation of the Smart Campus Assistant seven-phase brief, with
+PDF reports, QR backup attendance, dark mode and low-attendance notifications included.

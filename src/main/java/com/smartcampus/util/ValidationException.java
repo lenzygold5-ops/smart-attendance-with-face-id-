@@ -1,0 +1,15 @@
+package com.smartcampus.util;
+
+/**
+ * A recoverable, user-facing validation or business-rule error.
+ */
+public class ValidationException extends Exception {
+
+    public ValidationException(String message) {
+        super(message);
+    }
+
+    public ValidationException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
