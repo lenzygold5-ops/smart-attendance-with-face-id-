@@ -119,6 +119,20 @@ To run a downloaded copy:
 3. Install Java 21 (JDK or JetBrains Runtime) and set `JAVA_HOME`.
 4. Run `SmartCampusAssistant.bat`.
 
+## Native Windows installer
+
+The installer source lives in `installer\SmartCampusAssistant.iss`. It packages the launcher
+script and all runtime jars into a classic Windows installer (`SmartCampusAssistant-Setup.exe`).
+
+Build it with [Inno Setup](https://jrsoftware.org/) installed:
+
+```powershell
+ISCC.exe /S "C:\Path\To\SmartCampusAssistant\installer\SmartCampusAssistant.iss"
+```
+
+The installer installs to `C:\Program Files\Smart Campus Assistant` and adds a Start Menu
+entry.
+
 The same ZIP is attached to a GitHub Release whenever a `v*` tag is pushed (see
 `.github/workflows/release.yml`).
 
