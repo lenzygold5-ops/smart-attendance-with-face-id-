@@ -93,6 +93,37 @@ New students can register from the sign-in screen and start with a clean record.
 
 ---
 
+## Downloadable build
+
+A distributable ZIP is generated with the Maven Assembly plugin:
+
+```powershell
+.\tools\apache-maven-3.9.16\bin\mvn.cmd -DskipTests package
+```
+
+The archive is written to `target\smart-campus-assistant-1.0.0-distribution.zip`.
+
+The ZIP contains the launcher script and every runtime dependency:
+
+```text
+Smart Campus Assistant/
+├── SmartCampusAssistant.bat   # starts the bundled portable MySQL (if present) and launches the app
+└── lib/                        # smart-campus-assistant-<version>.jar + all runtime dependencies
+```
+
+To run a downloaded copy:
+
+1. Extract the ZIP.
+2. Place the portable MySQL distribution inside a `tools\` folder next to the launcher if you
+   want the automatic database start — the launcher runs `tools\start-db.ps1` when present.
+3. Install Java 21 (JDK or JetBrains Runtime) and set `JAVA_HOME`.
+4. Run `SmartCampusAssistant.bat`.
+
+The same ZIP is attached to a GitHub Release whenever a `v*` tag is pushed (see
+`.github/workflows/release.yml`).
+
+---
+
 ## Academic rules
 
 ### Grading scale
