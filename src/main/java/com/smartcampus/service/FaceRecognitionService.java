@@ -76,6 +76,10 @@ public final class FaceRecognitionService {
     private FaceRecognitionService() {
     }
 
+    /**
+     * Returns the last OpenCV failure message, or an empty string when healthy.
+     * Used by the UI to surface model errors to the operator.
+     */
     public static String lastError() {
         return lastError;
     }
@@ -93,6 +97,10 @@ public final class FaceRecognitionService {
         }
     }
 
+    /**
+     * Ensures the OpenCV detector and the student recognizer are loaded before a frame is processed.
+     * Called at the start of every camera session and before training/prediction.
+     */
     public static void ensureReady() throws FaceRecognitionException {
         if (initialized) {
             return;
@@ -131,6 +139,10 @@ public final class FaceRecognitionService {
     /**
      * Detects the largest face in a BGR frame and returns an equalized 200x200 grayscale crop.
      * The caller owns the returned Mat and must close it.
+     */
+    /**
+     * Runs the Haar frontal-face detector over a BGR frame and returns the first
+     * face box plus its grayscale image (for enrollment or recognition).
      */
     public static Detection detect(Mat bgrFrame) throws FaceRecognitionException {
         ensureReady();
@@ -206,10 +218,12 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Returns true when a student face model file already exists on disk. */
     public static boolean modelExists() {
         return Files.exists(AppConfig.faceModelPath());
     }
 
+    /** Returns true when a staff/admin face model file already exists on disk. */
     public static boolean adminModelExists() {
         return Files.exists(AppConfig.adminFaceModelPath());
     }
@@ -233,10 +247,17 @@ public final class FaceRecognitionService {
     /**
      * Trains the student attendance model from every image in face_data.
      */
+    /**
+     * Entry point for training: picks the correct recognizer (student or admin)
+     * based on the enrollment data that was collected.
+     */
     public static TrainingResult trainModel() throws FaceRecognitionException {
         return trainStudentModel();
     }
 
+    /**
+     * Trains the student LBPH recognizer from all enrolled student face images.
+     */
     public static TrainingResult trainStudentModel() throws FaceRecognitionException {
         ensureReady();
         synchronized (LOCK) {
@@ -258,6 +279,9 @@ public final class FaceRecognitionService {
 
     /**
      * Trains the staff sign-in model from every image in admin_face_data.
+     */
+    /**
+     * Trains the staff/admin LBPH recognizer from all enrolled admin face images.
      */
     public static TrainingResult trainAdminModel() throws FaceRecognitionException {
         ensureReady();
@@ -348,6 +372,10 @@ public final class FaceRecognitionService {
         return predictStudent(grayFace);
     }
 
+    /**
+     * Recognizes a face against the student model; returns null when the face
+     * is unknown (below the configured confidence threshold).
+     */
     public static Prediction predictStudent(Mat grayFace) throws FaceRecognitionException {
         ensureRecognizer();
         synchronized (LOCK) {
@@ -358,6 +386,10 @@ public final class FaceRecognitionService {
         }
     }
 
+    /**
+     * Recognizes a face against the staff/admin model; returns null when the
+     * face is unknown (below the configured confidence threshold).
+     */
     public static Prediction predictAdmin(Mat grayFace) throws FaceRecognitionException {
         ensureAdminRecognizer();
         synchronized (LOCK) {
