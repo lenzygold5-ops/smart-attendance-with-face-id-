@@ -27,9 +27,9 @@ DisableProgramGroupPage=yes
 PrivilegesRequiredOverridesAllowed=dialog
 
 [Files]
-Source: "src\main\assembly\bin\SmartCampusAssistant.bat"; DestDir: "{app}"; Flags: ignoreversion
-Source: "target\smart-campus-assistant-1.0.0.jar"; DestDir: "{app}\lib"; Flags: ignoreversion
-Source: "target\lib\*.jar"; DestDir: "{app}\lib"; Flags: ignoreversion
+Source: "..\src\main\assembly\bin\SmartCampusAssistant.bat"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\target\smart-campus-assistant-1.0.0.jar"; DestDir: "{app}\lib"; Flags: ignoreversion
+Source: "..\target\app\lib\*.jar"; DestDir: "{app}\lib"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Smart Campus Assistant"; Filename: "{app}\SmartCampusAssistant.bat"; IconFilename: "{app}\SmartCampusAssistant.bat"
