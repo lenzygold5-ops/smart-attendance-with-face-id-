@@ -19,8 +19,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Data access for attendance records.
+ * Supports marking check-ins, listing history, computing per-course summaries
+ * and loading the joined rows used by the admin attendance report.
+ */
 public class AttendanceDAO {
 
+    /** Marks (or updates) a student's attendance for a course on a date. */
     public void mark(int studentId, int courseId, LocalDate date, AttendanceStatus status, String markedBy)
             throws SQLException {
         String sql = "INSERT INTO attendance (student_id, course_id, date, status, marked_by) "
@@ -37,6 +43,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Returns the recorded status for one student/course/date, if any. */
     public Optional<AttendanceStatus> findStatus(int studentId, int courseId, LocalDate date)
             throws SQLException {
         String sql = "SELECT status FROM attendance WHERE student_id = ? AND course_id = ? AND date = ?";
@@ -51,6 +58,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Lists a student's attendance history, optionally filtered to one course. */
     public List<AttendanceRecord> findByStudent(int studentId, Integer courseId) throws SQLException {
         boolean byCourse = courseId != null && courseId > 0;
         String sql = "SELECT a.id, a.date, a.status, a.marked_by, c.id AS course_id, c.course_code, "
@@ -85,6 +93,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Computes per-course attendance totals for one student. */
     public List<AttendanceSummary> summariesForStudent(int studentId) throws SQLException {
         String sql = "SELECT c.id, c.course_code, c.course_title, COUNT(a.id) AS total, "
                 + "COALESCE(SUM(a.status = 'Present'), 0) AS present, "
@@ -117,6 +126,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Loads the joined admin report rows with optional course/date/search filters. */
     public List<AdminAttendanceRow> findAll(String courseCode, LocalDate date, String search)
             throws SQLException {
         StringBuilder sql = new StringBuilder(
@@ -165,6 +175,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Counts all attendance entries. */
     public int count() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -173,6 +184,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Groups all attendance entries by status for dashboard charts. */
     public Map<AttendanceStatus, Integer> countByStatus() throws SQLException {
         Map<AttendanceStatus, Integer> counts = new EnumMap<>(AttendanceStatus.class);
         for (AttendanceStatus status : AttendanceStatus.values()) {
@@ -189,6 +201,7 @@ public class AttendanceDAO {
         return counts;
     }
 
+    /** Deletes a single attendance entry by id. */
     public void delete(int attendanceId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -198,6 +211,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Counts attendance entries recorded today. */
     public int countToday() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -206,6 +220,7 @@ public class AttendanceDAO {
         }
     }
 
+    /** Counts today's entries marked absent. */
     public int countAbsentToday() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();

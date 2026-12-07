@@ -55,6 +55,7 @@ public class AdminUsersView extends VBox {
     private final Label myFaceHint = new Label();
     private final Map<Integer, Integer> faceCounts = new HashMap<>();
 
+    /** Builds the staff management page. */
     public AdminUsersView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -70,6 +71,7 @@ public class AdminUsersView extends VBox {
         loadData();
     }
 
+    /** Page title with add-staff and refresh actions. */
     private HBox buildHeader() {
         Label title = new Label(current.isSuperAdmin() ? "Administrators" : "My staff account");
         title.getStyleClass().add("welcome-title");
@@ -93,6 +95,7 @@ public class AdminUsersView extends VBox {
         return header;
     }
 
+    /** Card showing the signed-in admin's own face enrollment state. */
     private VBox buildMyFaceCard() {
         Label title = Ui.sectionTitle("My Face ID");
         Label copy = new Label("Used for password-free sign-in on the login screen. "
@@ -115,6 +118,7 @@ public class AdminUsersView extends VBox {
         return Ui.card(11, title, copy, statusRow, actions);
     }
 
+    /** Side card with the signed-in admin's profile details. */
     private VBox buildProfileCard() {
         Label title = Ui.sectionTitle("Account details");
         VBox details = new VBox(8,
@@ -126,6 +130,7 @@ public class AdminUsersView extends VBox {
         return Ui.card(11, title, details);
     }
 
+    /** One label/value row inside the profile card. */
     private HBox detail(String label, String value) {
         Label name = new Label(label);
         name.getStyleClass().add("stat-label");
@@ -137,6 +142,7 @@ public class AdminUsersView extends VBox {
         return row;
     }
 
+    /** Staff table card with count badge. */
     private VBox buildTableCard() {
         Label title = Ui.sectionTitle("Staff accounts");
         Label subtitle = new Label("Super admins and sub-admins with their Face ID status.");
@@ -147,6 +153,7 @@ public class AdminUsersView extends VBox {
         return Ui.card(12, text, table);
     }
 
+    /** Defines staff columns and face/delete actions. */
     private void configureTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(new Label("No staff accounts yet."));
@@ -208,6 +215,7 @@ public class AdminUsersView extends VBox {
         table.getColumns().addAll(name, username, email, role, face, actions);
     }
 
+    /** Reloads the staff list and per-admin face counts. */
     private void loadData() {
         try {
             List<Admin> admins = adminDAO.findAll();
@@ -223,6 +231,7 @@ public class AdminUsersView extends VBox {
         }
     }
 
+    /** Refreshes the signed-in admin's face badge. */
     private void refreshMyFace() {
         try {
             int count = adminFaceDAO.countByAdmin(current.id());
@@ -242,6 +251,7 @@ public class AdminUsersView extends VBox {
         }
     }
 
+    /** Opens the create-sub-admin dialog. */
     private void openCreateDialog() {
         if (!current.isSuperAdmin()) {
             shell.toastError("Only a super administrator can create sub-admins.");
@@ -315,6 +325,7 @@ public class AdminUsersView extends VBox {
         }
     }
 
+    /** Opens face enrollment for a staff member. */
     private void openFaceDialog(Admin admin) {
         if (!canManageFace(admin)) {
             shell.toastError("You can only manage your own Face ID.");
@@ -325,6 +336,7 @@ public class AdminUsersView extends VBox {
         loadData();
     }
 
+    /** Deletes a staff member's face samples after confirmation. */
     private void removeFace(Admin admin) {
         if (!canManageFace(admin)) {
             shell.toastError("You can only manage your own Face ID.");
@@ -345,6 +357,7 @@ public class AdminUsersView extends VBox {
         }
     }
 
+    /** Deletes a sub-admin account after confirmation. */
     private void deleteAdmin(Admin admin) {
         if (!current.isSuperAdmin() || admin.isSuperAdmin() || admin.id() == current.id()) {
             shell.toastError("Only sub-admins can be deleted.");
@@ -368,14 +381,17 @@ public class AdminUsersView extends VBox {
         }
     }
 
+    /** True when the current admin may manage the target's face data. */
     private boolean canManageFace(Admin admin) {
         return current.isSuperAdmin() || admin.id() == current.id();
     }
 
+    /** Formats a face-sample count for the table. */
     private String faceLabel(int count) {
         return count == 0 ? "Not enrolled" : count + " samples";
     }
 
+    /** Builds a labelled form field. */
     private VBox fieldBox(String label, javafx.scene.control.Control control) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");

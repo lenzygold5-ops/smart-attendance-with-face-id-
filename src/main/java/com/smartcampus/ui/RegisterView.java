@@ -24,6 +24,11 @@ import javafx.scene.shape.Circle;
 
 import java.util.List;
 
+/**
+ * Student self-registration form.
+ * Validates profile fields, creates the account and optionally opens the
+ * face-enrollment flow when the user opts in.
+ */
 public class RegisterView extends HBox {
 
     private final App app;
@@ -40,6 +45,7 @@ public class RegisterView extends HBox {
     private final Label errorLabel = new Label();
     private final Button createButton = Ui.primary("Create my account", Icons.ARROW_RIGHT);
 
+    /** Builds the registration screen with the hero/step panel and form. */
     public RegisterView(App app) {
         this.app = app;
         getStyleClass().add("login-page");
@@ -52,6 +58,7 @@ public class RegisterView extends HBox {
         Platform.runLater(fullnameField::requestFocus);
     }
 
+    /** Left-hand panel explaining the three registration steps. */
     private StackPane buildHero() {
         StackPane hero = new StackPane();
         hero.getStyleClass().add("login-hero");
@@ -107,6 +114,7 @@ public class RegisterView extends HBox {
         return hero;
     }
 
+    /** One numbered step row in the hero panel. */
     private HBox step(String number, String title, String description) {
         Label numberLabel = new Label(number);
         numberLabel.getStyleClass().add("step-number");
@@ -122,6 +130,7 @@ public class RegisterView extends HBox {
         return row;
     }
 
+    /** Scrollable registration form with all profile fields. */
     private VBox buildForm() {
         VBox wrapper = new VBox();
         wrapper.getStyleClass().add("login-form-side");
@@ -203,6 +212,7 @@ public class RegisterView extends HBox {
         return wrapper;
     }
 
+    /** Footer link back to the sign-in screen. */
     private HBox signInRow() {
         Label text = new Label("Already have an account?");
         text.getStyleClass().add("muted");
@@ -213,10 +223,12 @@ public class RegisterView extends HBox {
         return row;
     }
 
+    /** Labelled text-field wrapper (delegates to {@link #fieldBox}). */
     private VBox field(String label, TextField field, String prompt) {
         return fieldBox(label, field, prompt);
     }
 
+    /** Builds a label above a text field with a prompt. */
     private VBox fieldBox(String label, TextField field, String prompt) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");
@@ -229,6 +241,7 @@ public class RegisterView extends HBox {
         return box;
     }
 
+    /** Builds a labelled string combo box. */
     private VBox comboBox(String label, ComboBox<String> box, List<String> values) {
         box.getItems().setAll(values);
         box.setEditable(true);
@@ -245,6 +258,7 @@ public class RegisterView extends HBox {
         return wrapper;
     }
 
+    /** Builds the labelled level combo box. */
     private VBox levelBox(String label, ComboBox<Integer> box) {
         box.getItems().setAll(100, 200, 300, 400, 500);
         box.getSelectionModel().select(Integer.valueOf(100));
@@ -259,6 +273,7 @@ public class RegisterView extends HBox {
         return wrapper;
     }
 
+    /** Puts two form fields side by side at equal width. */
     private HBox twoColumns(VBox left, VBox right) {
         HBox row = new HBox(12, left, right);
         HBox.setHgrow(left, Priority.ALWAYS);
@@ -268,6 +283,7 @@ public class RegisterView extends HBox {
         return row;
     }
 
+    /** Validates the form, creates the account and optionally starts face setup. */
     private void register() {
         hideError();
         if (confirmationMismatch()) {
@@ -328,22 +344,26 @@ public class RegisterView extends HBox {
         thread.start();
     }
 
+    /** Convenience check for mismatched password confirmation. */
     private boolean confirmationMismatch() {
         return passwordField.getText() != null && confirmField.getText() != null
                 && !passwordField.getText().equals(confirmField.getText());
     }
 
+    /** Shows an inline registration error. */
     private void showError(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
     }
 
+    /** Hides and clears the inline error label. */
     private void hideError() {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
     }
 
+    /** Creates a fixed-height vertical spacer. */
     private Region gap(double height) {
         Region region = new Region();
         region.setMinHeight(height);

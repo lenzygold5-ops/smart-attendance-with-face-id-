@@ -28,22 +28,27 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Signed, single-day QR passes used as an attendance backup when Face ID is unavailable.
+ * Signed, single-day QR passes used as an attendance backup when Face ID is
+ * unavailable. Handles pass generation plus HMAC token validation.
  */
 public final class QrService {
 
     private static final String VERSION = "SCA1";
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** A signed QR token plus its rendered PNG bytes. */
     public record QrPass(String token, byte[] png) {
     }
 
+    /** Decoded token contents after signature verification. */
     public record QrPayload(int studentId, int courseId, LocalDate date, String token) {
     }
 
+    /** Utility class: prevent instantiation. */
     private QrService() {
     }
 
+    /** Generates today's signed pass and QR image for a student/course pair. */
     public static QrPass generate(Student student, Course course) {
         LocalDate date = LocalDate.now();
         String nonce = Integer.toHexString(RANDOM.nextInt(Integer.MAX_VALUE));
@@ -53,6 +58,7 @@ public final class QrService {
         return new QrPass(token, renderPng(token));
     }
 
+    /** Verifies the token signature/date and returns its payload. */
     public static QrPayload validate(String token) throws ValidationException {
         if (token == null || token.isBlank()) {
             throw new ValidationException("Paste a QR pass token to continue.");
@@ -80,10 +86,12 @@ public final class QrService {
         }
     }
 
+    /** Converts PNG bytes into a JavaFX image. */
     public static Image toFxImage(byte[] png) {
         return new Image(new ByteArrayInputStream(png), 360, 360, true, true);
     }
 
+    /** Renders a token as a QR code PNG using ZXing. */
     private static byte[] renderPng(String token) {
         try {
             Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
@@ -98,6 +106,7 @@ public final class QrService {
         }
     }
 
+    /** Signs a payload with the app secret (HMAC) to prevent tampering. */
     private static String sign(String payload) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");

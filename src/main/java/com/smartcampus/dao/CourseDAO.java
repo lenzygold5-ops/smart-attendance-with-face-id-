@@ -12,15 +12,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Data access for the course catalogue.
+ * Provides search, lookup, create, update and delete operations.
+ */
 public class CourseDAO {
 
     private static final String BASE_SELECT = "SELECT id, course_code, course_title, credit_unit, department, "
             + "level, semester, academic_session FROM courses ";
 
+    /** Returns every course ordered by level and code. */
     public List<Course> findAll() throws SQLException {
         return query(BASE_SELECT + "ORDER BY level, course_code");
     }
 
+    /** Searches courses by code, title or department (blank returns all). */
     public List<Course> findAll(String search) throws SQLException {
         if (search == null || search.isBlank()) {
             return findAll();
@@ -37,6 +43,7 @@ public class CourseDAO {
         }
     }
 
+    /** Lists the courses offered at a given academic level. */
     public List<Course> findByLevel(int level) throws SQLException {
         String sql = BASE_SELECT + "WHERE level = ? ORDER BY course_code";
         try (Connection connection = Database.getConnection();
@@ -46,6 +53,7 @@ public class CourseDAO {
         }
     }
 
+    /** Lists the courses a student is currently registered for. */
     public List<Course> findRegistered(int studentId) throws SQLException {
         String sql = "SELECT c.id, c.course_code, c.course_title, c.credit_unit, c.department, "
                 + "c.level, c.semester, c.academic_session "
@@ -58,6 +66,7 @@ public class CourseDAO {
         }
     }
 
+    /** Loads a course by primary key. */
     public Optional<Course> findById(int id) throws SQLException {
         String sql = BASE_SELECT + "WHERE id = ?";
         try (Connection connection = Database.getConnection();
@@ -69,6 +78,7 @@ public class CourseDAO {
         }
     }
 
+    /** Loads a course by its course code. */
     public Optional<Course> findByCode(String code) throws SQLException {
         String sql = BASE_SELECT + "WHERE course_code = ?";
         try (Connection connection = Database.getConnection();
@@ -80,6 +90,7 @@ public class CourseDAO {
         }
     }
 
+    /** Counts all courses in the catalogue. */
     public int count() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -88,6 +99,7 @@ public class CourseDAO {
         }
     }
 
+    /** Inserts a new course and returns its generated id. */
     public int create(Course course) throws SQLException {
         String sql = "INSERT INTO courses (course_code, course_title, credit_unit, department, level, "
                 + "semester, academic_session) VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -104,6 +116,7 @@ public class CourseDAO {
         }
     }
 
+    /** Updates an existing course row by id. */
     public void update(Course course) throws SQLException {
         String sql = "UPDATE courses SET course_code = ?, course_title = ?, credit_unit = ?, department = ?, "
                 + "level = ?, semester = ?, academic_session = ? WHERE id = ?";
@@ -114,6 +127,7 @@ public class CourseDAO {
         }
     }
 
+    /** Binds course fields to a statement, optionally including the id for updates. */
     private void bind(PreparedStatement statement, Course course, boolean includeId) throws SQLException {
         statement.setString(1, course.courseCode());
         statement.setString(2, course.courseTitle());
@@ -127,6 +141,7 @@ public class CourseDAO {
         }
     }
 
+    /** Deletes a course by id. */
     public void delete(int courseId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement("DELETE FROM courses WHERE id = ?")) {
@@ -135,6 +150,7 @@ public class CourseDAO {
         }
     }
 
+    /** Counts all course registrations across students. */
     public int countRegistrations() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -143,6 +159,7 @@ public class CourseDAO {
         }
     }
 
+    /** Runs a fixed select and maps every row. */
     private List<Course> query(String sql) throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -151,6 +168,7 @@ public class CourseDAO {
         }
     }
 
+    /** Maps all remaining result-set rows to courses. */
     private List<Course> mapAll(ResultSet rs) throws SQLException {
         List<Course> courses = new ArrayList<>();
         while (rs.next()) {
@@ -159,6 +177,7 @@ public class CourseDAO {
         return courses;
     }
 
+    /** Maps the current result-set row to a {@link Course}. */
     private Course map(ResultSet rs) throws SQLException {
         return new Course(
                 rs.getInt("id"),

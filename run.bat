@@ -8,8 +8,8 @@ if not defined JAVA_HOME (
     )
 )
 if not defined JAVA_HOME (
-    for /d %%D in ("C:\Program Files\JetBrains\IntelliJ IDEA Community Edition*\jbr") do (
-        if exist "%%~fD\bin\java.exe" set "JAVA_HOME=%%~fD"
+    for /d %%D in ("C:\Program Files\JetBrains\IntelliJ IDEA Community Edition*") do (
+        if exist "%%~fD\jbr\bin\java.exe" set "JAVA_HOME=%%~fD\jbr"
     )
 )
 if not defined JAVA_HOME (

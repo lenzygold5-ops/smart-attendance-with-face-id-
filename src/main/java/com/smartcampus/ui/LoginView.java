@@ -22,6 +22,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 
+/**
+ * Login screen for students and staff.
+ * Supports password sign-in, student self-registration and Face ID sign-in
+ * against the separate staff/admin model.
+ */
 public class LoginView extends HBox {
 
     private final App app;
@@ -35,6 +40,7 @@ public class LoginView extends HBox {
     private HBox registerRow;
     private boolean adminMode;
 
+    /** Builds the login screen with hero panel and credentials form. */
     public LoginView(App app) {
         this.app = app;
         getStyleClass().add("login-page");
@@ -49,6 +55,7 @@ public class LoginView extends HBox {
         Platform.runLater(identifierField::requestFocus);
     }
 
+    /** Left-hand marketing panel with brand and feature highlights. */
     private StackPane buildHero() {
         StackPane hero = new StackPane();
         hero.getStyleClass().add("login-hero");
@@ -104,6 +111,7 @@ public class LoginView extends HBox {
         return hero;
     }
 
+    /** Product mark and name shown in the hero panel. */
     private HBox buildBrand() {
         StackPane mark = new StackPane(new Label("SC"));
         mark.getStyleClass().add("hero-logo");
@@ -117,6 +125,7 @@ public class LoginView extends HBox {
         return brand;
     }
 
+    /** One icon/title/description row in the hero feature list. */
     private HBox feature(String icon, String title, String description) {
         StackPane iconBox = new StackPane(Icons.of(icon, 20));
         iconBox.getStyleClass().add("hero-feature-icon");
@@ -130,6 +139,7 @@ public class LoginView extends HBox {
         return row;
     }
 
+    /** Right-hand sign-in form, including role toggle and demo shortcuts. */
     private VBox buildFormSide() {
         VBox form = new VBox(0);
         form.setMaxWidth(430);
@@ -253,6 +263,7 @@ public class LoginView extends HBox {
         return wrapper;
     }
 
+    /** Demo credentials box shown when demo mode is enabled. */
     private VBox buildDemoBox() {
         if (!AppConfig.getBoolean("demo.enabled", true)) {
             return new VBox();
@@ -269,6 +280,7 @@ public class LoginView extends HBox {
         return box;
     }
 
+    /** One-click demo login button for a role. */
     private Button demoButton(String role, String credentials, boolean admin) {
         Label roleLabel = new Label(role);
         roleLabel.getStyleClass().add("demo-role");
@@ -284,6 +296,7 @@ public class LoginView extends HBox {
         return button;
     }
 
+    /** Fills the form with the demo account for the chosen role. */
     private void fillDemo(boolean admin) {
         adminMode = admin;
         if (admin) {
@@ -302,6 +315,7 @@ public class LoginView extends HBox {
         hideError();
     }
 
+    /** Validates input, signs in off the FX thread and routes to the right home. */
     private void attemptLogin() {
         hideError();
         String identifier = identifierField.getText();
@@ -349,6 +363,7 @@ public class LoginView extends HBox {
         thread.start();
     }
 
+    /** Opens the camera dialog for Face ID sign-in. */
     private void openFaceLogin() {
         hideError();
         FaceLoginDialog dialog = new FaceLoginDialog(getScene() == null ? null : getScene().getWindow(),
@@ -362,17 +377,20 @@ public class LoginView extends HBox {
         dialog.showAndWait();
     }
 
+    /** Shows an inline validation/login error. */
     private void showError(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
     }
 
+    /** Hides and clears the inline error label. */
     private void hideError() {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
     }
 
+    /** Creates a fixed-height vertical spacer. */
     private Region gap(double height) {
         Region region = new Region();
         region.setMinHeight(height);
@@ -380,6 +398,7 @@ public class LoginView extends HBox {
         return region;
     }
 
+    /** Keeps the hero/form split responsive as the window is resized. */
     @Override
     protected void layoutChildren() {
         super.layoutChildren();

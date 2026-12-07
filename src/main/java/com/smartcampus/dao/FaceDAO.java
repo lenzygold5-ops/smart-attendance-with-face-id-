@@ -13,8 +13,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Data access for student face samples.
+ * Stored paths are read back when the student recognizer is (re)trained.
+ */
 public class FaceDAO {
 
+    /** Stores one captured student face image path. */
     public void add(int studentId, String imagePath) throws SQLException {
         String sql = "INSERT INTO face_data (student_id, image_path) VALUES (?, ?)";
         try (Connection connection = Database.getConnection();
@@ -25,6 +30,7 @@ public class FaceDAO {
         }
     }
 
+    /** Lists the face samples enrolled by a student. */
     public List<FaceData> findByStudent(int studentId) throws SQLException {
         String sql = "SELECT * FROM face_data WHERE student_id = ? ORDER BY id";
         try (Connection connection = Database.getConnection();
@@ -41,6 +47,7 @@ public class FaceDAO {
         }
     }
 
+    /** Groups every image path by student id for recognizer training. */
     public Map<Integer, List<String>> allGroupedByStudent() throws SQLException {
         String sql = "SELECT student_id, image_path FROM face_data ORDER BY student_id, id";
         try (Connection connection = Database.getConnection();
@@ -55,6 +62,7 @@ public class FaceDAO {
         }
     }
 
+    /** Counts the face samples enrolled by one student. */
     public int countByStudent(int studentId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -66,6 +74,7 @@ public class FaceDAO {
         }
     }
 
+    /** Counts all enrolled student face images. */
     public int countAll() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -74,6 +83,7 @@ public class FaceDAO {
         }
     }
 
+    /** Lists every enrolled face sample. */
     public List<FaceData> findAll() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -87,6 +97,7 @@ public class FaceDAO {
         }
     }
 
+    /** Removes every stored face image belonging to a student. */
     public void deleteByStudent(int studentId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(

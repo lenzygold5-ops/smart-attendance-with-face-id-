@@ -32,6 +32,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Student results page.
+ * Lists grades per course, calculates GPA/CGPA and exports a PDF transcript.
+ */
 public class GradesView extends VBox {
 
     private record CourseRow(Course course, GradeRecord grade) {
@@ -51,6 +55,7 @@ public class GradesView extends VBox {
     private final TableView<CourseRow> currentTable = new TableView<>();
     private final TableView<GradeRecord> historyTable = new TableView<>();
 
+    /** Builds the results page for the signed-in student. */
     public GradesView(AppShell shell) {
         this.shell = shell;
         this.student = Session.student();
@@ -61,6 +66,7 @@ public class GradesView extends VBox {
         loadData();
     }
 
+    /** Page title with transcript export and refresh actions. */
     private HBox buildHeader() {
         Label title = new Label("Your results, decoded");
         title.getStyleClass().add("welcome-title");
@@ -77,6 +83,7 @@ public class GradesView extends VBox {
         return header;
     }
 
+    /** Lays out the CGPA, current GPA, units and standing cards. */
     private HBox buildStats() {
         HBox row = new HBox(16, cgpaCard, currentCard, unitsCard, standingCard);
         for (Node child : row.getChildren()) {
@@ -85,6 +92,7 @@ public class GradesView extends VBox {
         return row;
     }
 
+    /** Explains the five-point grading scale used for letter grades. */
     private HBox buildScaleNote() {
         HBox note = new HBox(10, Icons.of(Icons.CHART, 18));
         Label text = new Label("5-point scale:  A 70-100 = 5   ·   B 60-69 = 4   ·   "
@@ -97,6 +105,7 @@ public class GradesView extends VBox {
         return note;
     }
 
+    /** Card holding the current-semester course/grade table. */
     private VBox buildCurrentCard() {
         Label title = Ui.sectionTitle("This semester");
         Label subtitle = new Label("Only registered courses are listed here.");
@@ -111,6 +120,7 @@ public class GradesView extends VBox {
         return card;
     }
 
+    /** Card holding the full grade history table. */
     private VBox buildHistoryCard() {
         Label title = Ui.sectionTitle("Result history");
         Label subtitle = new Label("Every recorded score, grouped by academic session.");
@@ -121,6 +131,7 @@ public class GradesView extends VBox {
         return card;
     }
 
+    /** Defines columns, cell factories and edit actions for both tables. */
     private void configureTables() {
         currentTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         historyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -216,6 +227,7 @@ public class GradesView extends VBox {
         historyTable.getColumns().addAll(session, hCode, hTitle, hUnits, hScore, hGrade, hPoints);
     }
 
+    /** Creates a colour-coded grade cell (A green through F red). */
     private <T> TableCell<T, String> gradeCell() {
         return new TableCell<>() {
             @Override
@@ -236,6 +248,7 @@ public class GradesView extends VBox {
         };
     }
 
+    /** Loads current courses/history and recomputes GPA statistics. */
     private void loadData() {
         try {
             List<Course> registered = courseDAO.findRegistered(student.id());
@@ -273,6 +286,7 @@ public class GradesView extends VBox {
         }
     }
 
+    /** Opens the dialog for recording or editing a course score. */
     private void openScoreDialog(Course course, GradeRecord existing) {
         Dialog<Double> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "Enter course score" : "Update course score");

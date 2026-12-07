@@ -2,6 +2,10 @@ package com.smartcampus.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * Immutable administrator account.
+ * The {@link AdminRole} distinguishes full super-admins from delegated sub-admins.
+ */
 public record Admin(
         int id,
         String username,
@@ -11,14 +15,17 @@ public record Admin(
         AdminRole role,
         LocalDateTime createdAt
 ) {
+    /** True when this account has full administrative privileges. */
     public boolean isSuperAdmin() {
         return role == AdminRole.SUPER_ADMIN;
     }
 
+    /** Human-readable role name, defaulting to sub-admin when role is missing. */
     public String roleLabel() {
         return role == null ? AdminRole.SUB_ADMIN.label() : role.label();
     }
 
+    /** Builds up to two uppercase initials for avatar placeholders. */
     public String initials() {
         String trimmed = fullname == null ? "" : fullname.trim();
         String[] parts = trimmed.split("\\s+");

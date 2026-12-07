@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <!--
+    Starts the app through the plain Launcher class.
+
+    Do NOT run com.smartcampus.App directly: JavaFX refuses to start when the
+    main class itself extends Application and JavaFX is only on the classpath.
+    Launcher delegates to App in a supported way.
+  -->
+  <configuration default="false" name="SmartCampusAssistant" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.smartcampus.Launcher" />
+    <module name="smart-campus-assistant" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

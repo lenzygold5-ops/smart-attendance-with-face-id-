@@ -62,6 +62,7 @@ public class ReportsView extends VBox {
     private Button openButton;
     private boolean busy;
 
+    /** Builds the reports page and loads students/PDF history. */
     public ReportsView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -72,6 +73,7 @@ public class ReportsView extends VBox {
         refreshFiles();
     }
 
+    /** Page title with refresh and open-folder actions. */
     private HBox buildHeader() {
         Label title = new Label("Reports & exports");
         title.getStyleClass().add("welcome-title");
@@ -88,6 +90,7 @@ public class ReportsView extends VBox {
         return header;
     }
 
+    /** Left-hand generator/actions and right-hand recent files table. */
     private HBox buildContent() {
         VBox generator = Ui.card(14,
                 header("Generate a report", "Pick a student, then choose the document.", Icons.FILE),
@@ -112,6 +115,7 @@ public class ReportsView extends VBox {
         return content;
     }
 
+    /** Header row above the recent files table. */
     private HBox filesHeader() {
         Label title = Ui.sectionTitle("Recent reports");
         Label subtitle = new Label("Double-click a file to open it.");
@@ -129,6 +133,7 @@ public class ReportsView extends VBox {
         return header;
     }
 
+    /** Student selector, report types and output path card. */
     private VBox buildActions() {
         transcriptButton = Ui.primary("Transcript PDF", Icons.DOWNLOAD);
         attendanceButton = Ui.secondary("Attendance PDF", Icons.CALENDAR);
@@ -144,6 +149,7 @@ public class ReportsView extends VBox {
         return new VBox(9, heading, transcriptButton, attendanceButton, summaryButton);
     }
 
+    /** Loads the student selector choices. */
     private void loadStudents() {
         try {
             List<Student> students = studentDAO.findAll(null);
@@ -172,6 +178,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Shows a quick preview of the selected student's data. */
     private void updatePreview() {
         Student student = studentBox.getValue();
         boolean disabled = student == null || busy;
@@ -209,6 +216,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Generates the chosen report type for the selected student. */
     private void generate(String type) {
         Student student = studentBox.getValue();
         if (student == null || busy) {
@@ -258,6 +266,7 @@ public class ReportsView extends VBox {
         thread.start();
     }
 
+    /** Toggles the busy state while a report is generated. */
     private void setBusy(boolean busy) {
         this.busy = busy;
         boolean disabled = busy || studentBox.getValue() == null;
@@ -269,6 +278,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Defines the PDF history table columns. */
     private void configureTable() {
         filesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         filesTable.setPlaceholder(new Label("No reports have been generated yet."));
@@ -303,6 +313,7 @@ public class ReportsView extends VBox {
         });
     }
 
+    /** Rescans the reports directory and updates the file list. */
     private void refreshFiles() {
         try (Stream<Path> stream = Files.list(reportService.reportsDirectory())) {
             List<Path> files = stream
@@ -318,6 +329,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Opens the selected PDF in the system viewer. */
     private void openSelected() {
         Path selected = filesTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
@@ -327,6 +339,7 @@ public class ReportsView extends VBox {
         open(selected);
     }
 
+    /** Opens a file using the desktop handler, reporting failures. */
     private void open(Path path) {
         try {
             if (java.awt.Desktop.isDesktopSupported()) {
@@ -339,6 +352,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Opens the reports directory in Explorer/Finder. */
     private void openFolder() {
         try {
             Path directory = reportService.reportsDirectory();
@@ -352,6 +366,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Card header with title, subtitle and icon. */
     private VBox header(String title, String subtitle, String icon) {
         javafx.scene.layout.StackPane iconBox = new javafx.scene.layout.StackPane(Icons.of(icon, 17));
         iconBox.getStyleClass().add("stat-icon");
@@ -364,6 +379,7 @@ public class ReportsView extends VBox {
         return new VBox(row);
     }
 
+    /** Builds a labelled form field. */
     private VBox field(String label, javafx.scene.control.Control control) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");
@@ -371,6 +387,7 @@ public class ReportsView extends VBox {
         return new VBox(6, fieldLabel, control);
     }
 
+    /** Small labelled stat used in the preview card. */
     private VBox miniStat(String label, String value) {
         Label labelNode = new Label(label.toUpperCase());
         labelNode.getStyleClass().add("stat-label");
@@ -383,6 +400,7 @@ public class ReportsView extends VBox {
         return box;
     }
 
+    /** Formats a file's last-modified timestamp. */
     private String modifiedLabel(Path path) {
         try {
             LocalDateTime time = LocalDateTime.ofInstant(
@@ -393,6 +411,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Formats a file size in KB/MB. */
     private String sizeLabel(Path path) {
         try {
             long bytes = Files.size(path);
@@ -408,6 +427,7 @@ public class ReportsView extends VBox {
         }
     }
 
+    /** Returns a file's last-modified time, or 0 when unavailable. */
     private long lastModified(Path path) {
         try {
             return Files.getLastModifiedTime(path).toMillis();

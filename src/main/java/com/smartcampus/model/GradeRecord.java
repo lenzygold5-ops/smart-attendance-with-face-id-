@@ -1,5 +1,9 @@
 package com.smartcampus.model;
 
+/**
+ * A student's grade in a course.
+ * Carries the course snapshot needed for transcripts and GPA display.
+ */
 public record GradeRecord(
         int id,
         int courseId,
@@ -14,10 +18,12 @@ public record GradeRecord(
         String grade,
         int gradePoint
 ) {
+    /** Formats session and semester for the results table. */
     public String semesterLabel() {
         return academicSession + " · " + semester;
     }
 
+    /** Drops the decimal part when the score is a whole number. */
     public String scoreLabel() {
         if (score == Math.rint(score)) {
             return String.valueOf((int) score);

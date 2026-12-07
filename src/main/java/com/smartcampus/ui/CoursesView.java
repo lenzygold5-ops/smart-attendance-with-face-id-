@@ -29,6 +29,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Student course registration page.
+ * Browse/search the catalogue, register or drop courses and enforce the
+ * per-semester credit-unit limit.
+ */
 public class CoursesView extends VBox {
 
     private static final int MAX_UNITS = 24;
@@ -52,6 +57,7 @@ public class CoursesView extends VBox {
     private List<Course> availableCourses = List.of();
     private int currentUnits;
 
+    /** Builds the course registration page for the signed-in student. */
     public CoursesView(AppShell shell) {
         this.shell = shell;
         this.student = Session.student();
@@ -64,6 +70,7 @@ public class CoursesView extends VBox {
         loadData();
     }
 
+    /** Page title and refresh action. */
     private HBox buildHeader() {
         Label title = new Label("Plan your semester");
         title.getStyleClass().add("welcome-title");
@@ -80,6 +87,7 @@ public class CoursesView extends VBox {
         return header;
     }
 
+    /** Credit-unit progress card with the 24-unit cap. */
     private VBox buildUnitCard() {
         Label label = new Label("COURSE LOAD");
         label.getStyleClass().add("stat-label");
@@ -105,6 +113,7 @@ public class CoursesView extends VBox {
         return Ui.card(content);
     }
 
+    /** Side-by-side available and registered course tables. */
     private HBox buildTables() {
         VBox availableCard = new VBox(12);
         availableCard.getStyleClass().add("card");
@@ -146,6 +155,7 @@ public class CoursesView extends VBox {
         return columns;
     }
 
+    /** Configures columns and action buttons for both tables. */
     private void configureTables() {
         availableTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         registeredTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -187,6 +197,7 @@ public class CoursesView extends VBox {
         registeredTable.getColumns().addAll(regCode, regTitle, regUnits, drop);
     }
 
+    /** Builds a table column whose cells contain a single action button. */
     private TableColumn<Course, Course> actionColumn(String label, java.util.function.Consumer<Course> action,
                                                       boolean danger) {
         TableColumn<Course, Course> column = new TableColumn<>("");
@@ -217,6 +228,7 @@ public class CoursesView extends VBox {
         return column;
     }
 
+    /** Loads the catalogue, registrations and graded-course set. */
     private void loadData() {
         try {
             List<Course> registered = courseDAO.findRegistered(student.id());
@@ -241,6 +253,7 @@ public class CoursesView extends VBox {
         }
     }
 
+    /** Rebuilds the department filter from the catalogue. */
     private void rebuildDepartmentFilter() {
         String selected = departmentFilter.getValue();
         Set<String> departments = new LinkedHashSet<>();
@@ -254,6 +267,7 @@ public class CoursesView extends VBox {
         }
     }
 
+    /** Splits courses into available/registered lists using the filters. */
     private void filterCourses() {
         String query = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
         String department = departmentFilter.getValue();
@@ -272,6 +286,7 @@ public class CoursesView extends VBox {
         availableCount.setText(String.valueOf(filtered.size()));
     }
 
+    /** Refreshes the credit-unit progress bar and counts. */
     private void updateUnits() {
         unitsValue.setText(currentUnits + " / " + MAX_UNITS + " units");
         unitsBar.setProgress(Math.min(1, currentUnits / (double) MAX_UNITS));
@@ -279,6 +294,7 @@ public class CoursesView extends VBox {
         unitsBar.getStyleClass().add(currentUnits >= MAX_UNITS ? "progress-warning" : "progress-success");
     }
 
+    /** Registers the student, enforcing the unit cap and duplicate rules. */
     private void registerCourse(Course course) {
         try {
             if (currentUnits + course.creditUnit() > MAX_UNITS) {
@@ -294,6 +310,7 @@ public class CoursesView extends VBox {
         }
     }
 
+    /** Drops a course after confirmation. */
     private void dropCourse(Course course) {
         try {
             if (gradeDAO.exists(student.id(), course.id())) {

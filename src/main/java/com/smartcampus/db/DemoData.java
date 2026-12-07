@@ -27,9 +27,11 @@ import java.util.Optional;
  */
 public final class DemoData {
 
+    /** Utility class: prevent instantiation. */
     private DemoData() {
     }
 
+    /** Seeds the admin, courses, demo student and sample records on first run. */
     public static void seedIfNeeded() throws SQLException {
         AdminDAO adminDAO = new AdminDAO();
         if (adminDAO.count() == 0) {
@@ -79,6 +81,7 @@ public final class DemoData {
         seedNotifications(studentId);
     }
 
+    /** Inserts the sample course catalogue. */
     private static void seedCourses(CourseDAO dao) throws SQLException {
         List<Course> courses = List.of(
                 new Course(0, "CSC101", "Introduction to Computer Science", 3, "Computer Science", 100, "First", "2024/2025"),
@@ -102,6 +105,7 @@ public final class DemoData {
         }
     }
 
+    /** Inserts sample grades and derives their letter grade/points. */
     private static void seedGrades(int studentId, CourseDAO courseDAO) throws SQLException {
         GradeDAO gradeDAO = new GradeDAO();
         record SeedGrade(String code, double score) {
@@ -127,6 +131,7 @@ public final class DemoData {
         }
     }
 
+    /** Inserts one month of sample attendance across three courses. */
     private static void seedAttendance(int studentId, CourseDAO courseDAO) throws SQLException {
         AttendanceDAO attendanceDAO = new AttendanceDAO();
         List<LocalDate> dates = lastWeekdays(10);
@@ -153,6 +158,7 @@ public final class DemoData {
                 });
     }
 
+    /** Writes the supplied statuses for one course over the given dates. */
     private static void seedAttendanceForCourse(AttendanceDAO dao, int studentId, CourseDAO courseDAO,
                                                 String code, List<LocalDate> dates, AttendanceStatus[] statuses)
             throws SQLException {
@@ -166,6 +172,7 @@ public final class DemoData {
         }
     }
 
+    /** Returns the last {@code count} weekdays, oldest first. */
     private static List<LocalDate> lastWeekdays(int count) {
         java.util.ArrayList<LocalDate> dates = new java.util.ArrayList<>();
         LocalDate cursor = LocalDate.now();
@@ -179,6 +186,7 @@ public final class DemoData {
         return dates;
     }
 
+    /** Inserts welcome and low-attendance sample notifications. */
     private static void seedNotifications(int studentId) throws SQLException {
         NotificationDAO dao = new NotificationDAO();
         dao.create(studentId, "Welcome to Smart Campus",

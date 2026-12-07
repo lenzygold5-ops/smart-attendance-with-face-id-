@@ -158,7 +158,7 @@
                         </goals>
                         <configuration>
                             <outputDirectory>${project.build.directory}/app/lib</outputDirectory>
-                            <scope>runtime</scope>
+                            <includeScope>runtime</includeScope>
                         </configuration>
                     </execution>
                 </executions>

@@ -74,6 +74,7 @@ public class AdminOverviewView extends VBox {
     private final Label attendanceEmpty = emptyLabel("No attendance has been recorded yet.");
     private final VBox warningSlot = new VBox();
 
+    /** Builds the admin dashboard and triggers its first data load. */
     public AdminOverviewView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -101,6 +102,7 @@ public class AdminOverviewView extends VBox {
         loadData();
     }
 
+    /** Dashboard heading with refresh and quick actions. */
     private HBox buildHeader() {
         Label title = new Label("Campus at a glance");
         title.getStyleClass().add("welcome-title");
@@ -119,6 +121,7 @@ public class AdminOverviewView extends VBox {
         return header;
     }
 
+    /** Responsive grid of campus KPI cards. */
     private GridPane buildStats() {
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -148,6 +151,7 @@ public class AdminOverviewView extends VBox {
         return grid;
     }
 
+    /** Level distribution and attendance mix charts. */
     private HBox buildCharts() {
         VBox levelCard = Ui.card(12,
                 cardHeader("Students by level", "How the student body is distributed", Icons.USERS),
@@ -166,6 +170,7 @@ public class AdminOverviewView extends VBox {
         return charts;
     }
 
+    /** Shortcut panel linking to common admin tasks. */
     private VBox buildQuickActions() {
         Label title = Ui.sectionTitle("Quick actions");
         Button students = actionButton("Manage students", Icons.USERS, "admin-students");
@@ -178,12 +183,14 @@ public class AdminOverviewView extends VBox {
         return Ui.card(12, title, actions);
     }
 
+    /** Builds a quick-action button that navigates to another page. */
     private Button actionButton(String text, String icon, String page) {
         Button button = Ui.secondary(text, icon);
         button.setOnAction(event -> shell.navigate(page));
         return button;
     }
 
+    /** Standard chart-card header. */
     private HBox cardHeader(String title, String subtitle, String icon) {
         StackPane iconBox = new StackPane(Icons.of(icon, 17));
         iconBox.getStyleClass().add("stat-icon");
@@ -198,6 +205,7 @@ public class AdminOverviewView extends VBox {
         return header;
     }
 
+    /** Wraps a chart with an overlaid empty-state label. */
     private StackPane chartStack(javafx.scene.chart.Chart chart, Label empty) {
         StackPane stack = new StackPane(chart, empty);
         empty.setVisible(false);
@@ -206,6 +214,7 @@ public class AdminOverviewView extends VBox {
         return stack;
     }
 
+    /** Loads KPI values and chart data, tolerating partial failures. */
     private void loadData() {
         try {
             int students = studentDAO.count();
@@ -247,6 +256,7 @@ public class AdminOverviewView extends VBox {
         }
     }
 
+    /** Fills the student-by-level pie chart. */
     private void updateLevelChart() throws Exception {
         levelChart.getData().clear();
         Map<Integer, Integer> counts = studentDAO.countByLevel();
@@ -267,6 +277,7 @@ public class AdminOverviewView extends VBox {
         levelChart.getData().add(series);
     }
 
+    /** Fills the attendance status pie chart. */
     private void updateAttendanceChart() throws Exception {
         attendanceChart.getData().clear();
         Map<AttendanceStatus, Integer> counts = attendanceDAO.countByStatus();
@@ -290,6 +301,7 @@ public class AdminOverviewView extends VBox {
         }
     }
 
+    /** Warns when today's check-ins are low or absences are high. */
     private void updateWarning(int markedToday, int absentToday) throws Exception {
         warningSlot.getChildren().clear();
         if (markedToday == 0) {
@@ -312,6 +324,7 @@ public class AdminOverviewView extends VBox {
         warningSlot.getChildren().add(banner);
     }
 
+    /** Creates a consistent muted empty-state label. */
     private static Label emptyLabel(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("muted");

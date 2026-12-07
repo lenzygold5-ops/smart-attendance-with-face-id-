@@ -9,6 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Unit tests for attendance maths.
+ * Covers the late-counts-as-attended rule, threshold boundaries and
+ * empty-course handling.
+ */
 class AttendanceServiceTest {
 
     @Test

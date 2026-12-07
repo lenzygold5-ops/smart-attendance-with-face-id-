@@ -13,6 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Unit tests for QR attendance passes.
+ * Verifies token contents, PNG rendering, validation and tamper rejection.
+ */
 class QrServiceTest {
 
     private final Student student = new Student(42, "CSC/2024/042", "Test Student",

@@ -82,6 +82,7 @@ public class FaceView extends VBox implements Disposable {
     private int kioskMarkedCount;
     private int sampleCount;
 
+    /** Builds the face enrollment/kiosk page; {@code kiosk} selects attendance mode. */
     public FaceView(AppShell shell, boolean kiosk) {
         this.shell = shell;
         this.kiosk = kiosk;
@@ -101,6 +102,7 @@ public class FaceView extends VBox implements Disposable {
         updateModelState();
     }
 
+    /** Page title with the face engine/model state badges. */
     private HBox buildHeader() {
         Label title = new Label(kiosk ? "Face check-in kiosk" : "Register your Face ID");
         title.getStyleClass().add("welcome-title");
@@ -120,6 +122,7 @@ public class FaceView extends VBox implements Disposable {
         return header;
     }
 
+    /** Chooses the enrollment or kiosk layout. */
     private HBox buildBody() {
         VBox controls = new VBox(16);
         controls.setPrefWidth(370);
@@ -157,6 +160,7 @@ public class FaceView extends VBox implements Disposable {
         return body;
     }
 
+    /** Card with the live preview, progress and capture/train controls. */
     private VBox buildEnrollmentCard() {
         Label title = Ui.sectionTitle("1 · Enrol your face");
         Label copy = new Label("Start the camera and capture " + TARGET_SAMPLES + " samples. Turn your head "
@@ -197,6 +201,7 @@ public class FaceView extends VBox implements Disposable {
         );
     }
 
+    /** Side card explaining how kiosk attendance works. */
     private VBox buildAttendanceInfoCard() {
         Label title = Ui.sectionTitle("How attendance is marked");
         Label copy = new Label("This page only registers your face. Attendance is marked in class by a "
@@ -210,6 +215,7 @@ public class FaceView extends VBox implements Disposable {
         return Ui.card(11, title, copy, open);
     }
 
+    /** Card with course selection and the start/stop kiosk controls. */
     private VBox buildKioskCard() {
         Label title = Ui.sectionTitle("Kiosk check-in");
         Label copy = new Label("Select the course taking attendance. Recognized students are marked present "
@@ -230,6 +236,7 @@ public class FaceView extends VBox implements Disposable {
                 modelRow, kioskMarkedLabel);
     }
 
+    /** Tips card with lighting and framing guidance. */
     private VBox buildTipsCard() {
         Label title = Ui.sectionTitle("Tips for a good scan");
         VBox tips = new VBox(6,
@@ -252,6 +259,7 @@ public class FaceView extends VBox implements Disposable {
         return Ui.card(10, title, tips, qr);
     }
 
+    /** Configures the preview size, placeholder and overlay canvas. */
     private void configurePreview() {
         previewStack.getStyleClass().add("camera-frame");
         previewStack.setMinHeight(460);
@@ -267,6 +275,7 @@ public class FaceView extends VBox implements Disposable {
         preview.fitWidthProperty().bind(previewStack.widthProperty().subtract(2));
     }
 
+    /** Loads the lecturer's courses and wires the selection handler. */
     private void configureCourseBox() {
         courseBox.setMaxWidth(Double.MAX_VALUE);
         courseBox.getStyleClass().add("form-combo");
@@ -298,6 +307,7 @@ public class FaceView extends VBox implements Disposable {
         courseBox.valueProperty().addListener((obs, oldValue, newValue) -> updateButtons());
     }
 
+    /** Checks OpenCV/model availability and updates the engine badges. */
     private void checkEngine() {
         Task<Boolean> task = new Task<>() {
             @Override
@@ -331,10 +341,12 @@ public class FaceView extends VBox implements Disposable {
         thread.start();
     }
 
+    /** Colours the engine badge according to readiness. */
     private void styleEngineBadge() {
         engineBadge.getStyleClass().addAll("badge", "badge-muted");
     }
 
+    /** Opens the camera in enrollment mode for the signed-in subject. */
     private void startEnrollmentCamera() {
         if (session != null) {
             stopCamera();
@@ -367,6 +379,7 @@ public class FaceView extends VBox implements Disposable {
         updateButtons();
     }
 
+    /** Opens the camera in recognition mode for kiosk attendance. */
     private void startRecognitionCamera() {
         if (!kiosk) {
             shell.toastError("Attendance can only be marked from a lecturer kiosk.");
@@ -413,6 +426,7 @@ public class FaceView extends VBox implements Disposable {
         updateButtons();
     }
 
+    /** Displays a camera frame with its face box/status overlay. */
     private void showFrame(CameraSession.FrameUpdate update) {
         preview.setImage(update.image());
         preview.setVisible(true);
@@ -430,6 +444,7 @@ public class FaceView extends VBox implements Disposable {
         }
     }
 
+    /** Marks attendance when a student is confidently recognized. */
     private void handleRecognition(CameraSession.FrameUpdate update) {
         Integer id = update.subjectId();
         if (id == null || update.subjectType() != SubjectType.STUDENT) {
@@ -476,6 +491,7 @@ public class FaceView extends VBox implements Disposable {
         }
     }
 
+    /** Saves one face sample for the signed-in subject. */
     private void captureSample() {
         if (session == null) {
             shell.toastError("Start the camera before capturing a sample.");
@@ -514,6 +530,7 @@ public class FaceView extends VBox implements Disposable {
         }
     }
 
+    /** Trains the recognizer, optionally announcing completion via toast. */
     private void trainModel(boolean announce) {
         busy = true;
         updateButtons();
@@ -551,6 +568,7 @@ public class FaceView extends VBox implements Disposable {
         thread.start();
     }
 
+    /** Deletes the signed-in subject's saved samples after confirmation. */
     private void resetEnrollment() {
         if (!Ui.confirm(shell.window(), "Reset your face enrollment?",
                 "All captured samples and the trained model will be deleted. You can enrol again afterwards.",
@@ -572,6 +590,7 @@ public class FaceView extends VBox implements Disposable {
         }
     }
 
+    /** Shows camera errors in the status area and stops the session. */
     private void handleCameraError(String message) {
         setStatus(message, "#B91C1C");
         shell.toastError(message.length() > 160 ? message.substring(0, 157) + "…" : message);
@@ -590,6 +609,7 @@ public class FaceView extends VBox implements Disposable {
         updateButtons();
     }
 
+    /** Stops the camera and restores the idle controls. */
     private void stopCamera() {
         if (session != null) {
             session.close();
@@ -610,6 +630,7 @@ public class FaceView extends VBox implements Disposable {
         updateButtons();
     }
 
+    /** Enables/disables buttons for the current mode and camera state. */
     private void updateButtons() {
         if (checkingEngine) {
             primaryActionButton.setDisable(true);
@@ -630,12 +651,14 @@ public class FaceView extends VBox implements Disposable {
         }
     }
 
+    /** Refreshes the sample counter and progress bar. */
     private void updateSampleUi() {
         sampleCountLabel.setText(sampleCount + " / " + TARGET_SAMPLES + " samples captured");
         sampleProgress.setProgress(Math.min(1, sampleCount / (double) TARGET_SAMPLES));
         captureButton.setDisable(busy || session == null || !enrollmentMode || sampleCount >= TARGET_SAMPLES);
     }
 
+    /** Updates the trained-model badge and kiosk availability. */
     private void updateModelState() {
         int images;
         try {
@@ -662,16 +685,19 @@ public class FaceView extends VBox implements Disposable {
         updateButtons();
     }
 
+    /** Sets a neutral status message. */
     private void setStatus(String message) {
         setStatus(message, "#64748B");
     }
 
+    /** Sets a status message with an explicit colour. */
     private void setStatus(String message, String color) {
         cameraStatus.setText(message);
         cameraStatus.setStyle("-fx-text-fill: " + color + ";");
         cameraStatus.setWrapText(true);
     }
 
+    /** Paints a placeholder message over the camera preview. */
     private void showPlaceholder(String message) {
         Node placeholder = (Node) previewStack.getProperties().get("placeholder");
         if (placeholder instanceof VBox box && box.getChildren().size() > 1) {
@@ -683,6 +709,7 @@ public class FaceView extends VBox implements Disposable {
         }
     }
 
+    /** Removes the preview placeholder. */
     private void hidePlaceholder() {
         Node placeholder = (Node) previewStack.getProperties().get("placeholder");
         if (placeholder != null) {
@@ -692,6 +719,7 @@ public class FaceView extends VBox implements Disposable {
     }
 
     @Override
+    /** Stops the camera when the page is navigated away from. */
     public void dispose() {
         if (session != null) {
             session.close();

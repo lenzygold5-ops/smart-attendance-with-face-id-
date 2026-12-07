@@ -40,6 +40,7 @@ public class AdminCoursesView extends VBox {
     private final TextField searchField = Ui.searchField("Search course code, title or department…");
     private final Label countBadge = Ui.badge("0 courses", "badge-info");
 
+    /** Builds the course management page. */
     public AdminCoursesView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -50,6 +51,7 @@ public class AdminCoursesView extends VBox {
         loadData();
     }
 
+    /** Page title with add-course and refresh actions. */
     private HBox buildHeader() {
         Label title = new Label("Course catalogue");
         title.getStyleClass().add("welcome-title");
@@ -68,6 +70,7 @@ public class AdminCoursesView extends VBox {
         return header;
     }
 
+    /** Search toolbar and course table card. */
     private VBox buildTableCard() {
         HBox toolbar = new HBox(10, searchField);
         toolbar.setAlignment(Pos.CENTER_LEFT);
@@ -81,6 +84,7 @@ public class AdminCoursesView extends VBox {
         return card;
     }
 
+    /** Defines course columns and row actions. */
     private void configureTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(new Label("No courses match this search."));
@@ -150,6 +154,7 @@ public class AdminCoursesView extends VBox {
         table.getColumns().addAll(code, title, units, department, level, semester, actions);
     }
 
+    /** Reloads the catalogue using the current search text. */
     private void loadData() {
         try {
             List<Course> courses = courseDAO.findAll(searchField.getText());
@@ -160,6 +165,7 @@ public class AdminCoursesView extends VBox {
         }
     }
 
+    /** Opens the add/edit course form; {@code existing} is null when adding. */
     private void openCourseDialog(Course existing) {
         boolean editing = existing != null;
         Dialog<Void> dialog = new Dialog<>();
@@ -279,6 +285,7 @@ public class AdminCoursesView extends VBox {
         dialog.showAndWait();
     }
 
+    /** Validates the course form and returns an error message, or null when valid. */
     private String validate(String code, String title, String department, Integer units,
                             Integer level, String semester, String session) {
         if (!code.matches("[A-Z0-9-]{3,16}")) {
@@ -305,6 +312,7 @@ public class AdminCoursesView extends VBox {
         return null;
     }
 
+    /** Builds a labelled form field. */
     private VBox fieldBox(String label, javafx.scene.control.Control control) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");
@@ -315,6 +323,7 @@ public class AdminCoursesView extends VBox {
         return box;
     }
 
+    /** Deletes a course after confirmation. */
     private void deleteCourse(Course course) {
         boolean confirmed = Ui.confirm(shell.window(), "Delete " + course.courseCode() + "?",
                 "This removes the course and every registration, grade and attendance record linked "

@@ -15,8 +15,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Data access for student accounts.
+ * Provides credential lookups, profile management and admin-facing listings.
+ */
 public class StudentDAO {
 
+    /** Loads a student by primary key. */
     public Optional<Student> findById(int id) throws SQLException {
         String sql = "SELECT * FROM students WHERE id = ?";
         try (Connection connection = Database.getConnection();
@@ -28,6 +33,7 @@ public class StudentDAO {
         }
     }
 
+    /** Looks up a student by matric number or email for sign-in. */
     public Optional<Student> findByIdentifier(String identifier) throws SQLException {
         String sql = "SELECT * FROM students WHERE matric_no = ? OR email = ?";
         try (Connection connection = Database.getConnection();
@@ -41,6 +47,7 @@ public class StudentDAO {
         }
     }
 
+    /** Lists students, optionally filtered by name, matric, email or department. */
     public List<Student> findAll(String search) throws SQLException {
         boolean filtered = search != null && !search.isBlank();
         String sql = filtered
@@ -65,6 +72,7 @@ public class StudentDAO {
         }
     }
 
+    /** Inserts a student account and returns the generated id. */
     public int create(String matricNo, String fullname, String email, String passwordHash,
                       String department, int level) throws SQLException {
         String sql = "INSERT INTO students (matric_no, fullname, email, password, department, level) "
@@ -87,14 +95,17 @@ public class StudentDAO {
         }
     }
 
+    /** Returns true when the matric number is already registered. */
     public boolean matricExists(String matricNo) throws SQLException {
         return exists("SELECT 1 FROM students WHERE matric_no = ?", matricNo);
     }
 
+    /** Returns true when the email is already registered. */
     public boolean emailExists(String email) throws SQLException {
         return exists("SELECT 1 FROM students WHERE email = ?", email);
     }
 
+    /** Shared duplicate-check helper used by the matric/email lookups. */
     private boolean exists(String sql, String value) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -105,6 +116,7 @@ public class StudentDAO {
         }
     }
 
+    /** Counts all student accounts. */
     public int count() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -113,6 +125,7 @@ public class StudentDAO {
         }
     }
 
+    /** Groups student counts by academic level for the dashboard chart. */
     public Map<Integer, Integer> countByLevel() throws SQLException {
         Map<Integer, Integer> counts = new LinkedHashMap<>();
         try (Connection connection = Database.getConnection();
@@ -126,6 +139,7 @@ public class StudentDAO {
         return counts;
     }
 
+    /** Updates the editable profile fields of a student. */
     public void updateProfile(int studentId, String fullname, String email, String department, int level)
             throws SQLException {
         String sql = "UPDATE students SET fullname = ?, email = ?, department = ?, level = ? WHERE id = ?";
@@ -140,6 +154,7 @@ public class StudentDAO {
         }
     }
 
+    /** Replaces a student's password hash. */
     public void updatePassword(int studentId, String passwordHash) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -150,6 +165,7 @@ public class StudentDAO {
         }
     }
 
+    /** Deletes a student account by id. */
     public void delete(int studentId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement("DELETE FROM students WHERE id = ?")) {
@@ -158,6 +174,7 @@ public class StudentDAO {
         }
     }
 
+    /** Maps the current result-set row to a {@link Student}. */
     private Student map(ResultSet rs) throws SQLException {
         LocalDateTime created = rs.getTimestamp("created_at") == null
                 ? null : rs.getTimestamp("created_at").toLocalDateTime();

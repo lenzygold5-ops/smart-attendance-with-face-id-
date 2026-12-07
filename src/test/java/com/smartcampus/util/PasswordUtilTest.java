@@ -7,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Unit tests for BCrypt password hashing and verification.
+ * Ensures salts are unique and malformed hashes fail safely.
+ */
 class PasswordUtilTest {
 
     @Test

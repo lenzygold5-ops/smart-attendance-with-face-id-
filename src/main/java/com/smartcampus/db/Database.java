@@ -37,18 +37,22 @@ public final class Database {
         PASSWORD = envOr("SMART_CAMPUS_DB_PASSWORD", properties.getProperty("db.password", "campus123"));
     }
 
+    /** Utility class: prevent instantiation. */
     private Database() {
     }
 
+    /** Reads an environment variable, falling back when unset or blank. */
     private static String envOr(String name, String fallback) {
         String value = System.getenv(name);
         return value == null || value.isBlank() ? fallback : value.trim();
     }
 
+    /** Opens a new connection using the configured JDBC URL. */
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
+    /** Creates the schema if needed, runs migrations and seeds demo data. */
     public static synchronized void bootstrap() throws SQLException, IOException {
         if (bootstrapped) {
             return;
@@ -60,6 +64,7 @@ public final class Database {
         bootstrapped = true;
     }
 
+    /** Runs a lightweight query to confirm the connection works. */
     public static void verifyConnection() throws SQLException {
         try (Connection connection = getConnection()) {
             if (!connection.isValid(4)) {
@@ -68,6 +73,7 @@ public final class Database {
         }
     }
 
+    /** Returns a human-readable description of the database target. */
     public static String describeTarget() {
         try {
             java.net.URI uri = java.net.URI.create(URL.substring("jdbc:".length()));
@@ -81,10 +87,12 @@ public final class Database {
         }
     }
 
+    /** Returns the configured JDBC URL. */
     public static String getUrl() {
         return URL;
     }
 
+    /** Connects to the server without a schema and creates the database if missing. */
     private static void ensureDatabaseExists() throws SQLException {
         try (Connection ignored = getConnection()) {
             return;
@@ -112,6 +120,7 @@ public final class Database {
         }
     }
 
+    /** Executes the schema SQL bundled with the application. */
     private static void runSchema() throws SQLException, IOException {
         String script = loadSchema();
         if (script == null) {
@@ -131,6 +140,7 @@ public final class Database {
      * Applies small in-place upgrades for databases created by older versions.
      * The schema script only creates missing tables, so new columns need this step.
      */
+    /** Applies idempotent schema upgrades for existing databases. */
     private static void runMigrations() throws SQLException {
         try (Connection connection = getConnection()) {
             if (!columnExists(connection, "admins", "admin_role")) {
@@ -144,6 +154,7 @@ public final class Database {
         }
     }
 
+    /** Checks the information schema for a column before adding it. */
     private static boolean columnExists(Connection connection, String table, String column)
             throws SQLException {
         try (ResultSet columns = connection.getMetaData().getColumns(
@@ -152,6 +163,7 @@ public final class Database {
         }
     }
 
+    /** Reads the bundled schema.sql into a string. */
     private static String loadSchema() throws IOException {
         try (InputStream in = Database.class.getResourceAsStream("/schema.sql")) {
             if (in == null) {
@@ -161,6 +173,7 @@ public final class Database {
         }
     }
 
+    /** Strips SQL comments so the script can be split on semicolons safely. */
     private static String stripComments(String sql) {
         StringBuilder builder = new StringBuilder();
         for (String line : sql.split("\\R")) {
@@ -173,6 +186,7 @@ public final class Database {
         return builder.toString();
     }
 
+    /** Extracts the database name from the configured URL. */
     private static String databaseName() {
         String withoutQuery = URL;
         int query = withoutQuery.indexOf('?');
@@ -187,6 +201,7 @@ public final class Database {
         return name.matches("[A-Za-z0-9_]+") ? name : null;
     }
 
+    /** Derives the server-only URL used when creating the database. */
     private static String serverUrl() {
         String url = URL;
         int query = url.indexOf('?');

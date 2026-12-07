@@ -33,6 +33,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Student dashboard.
+ * Summarises GPA, attendance percentage, weekly charts and recent
+ * notifications in one responsive view.
+ */
 public class DashboardView extends VBox {
 
     private final AppShell shell;
@@ -50,6 +55,7 @@ public class DashboardView extends VBox {
     private final Label gpaEmpty = emptyLabel("Add course results to see your GPA trend.");
     private final Label attendanceEmpty = emptyLabel("Attendance will appear after your first class.");
 
+    /** Builds the student dashboard and loads its data. */
     public DashboardView(AppShell shell) {
         this.shell = shell;
         this.student = Session.student();
@@ -83,6 +89,7 @@ public class DashboardView extends VBox {
         loadData();
     }
 
+    /** Greeting header with the current date and refresh action. */
     private HBox buildHeader() {
         String greeting = switch (LocalTime.now().getHour()) {
             case 5, 6, 7, 8, 9, 10, 11 -> "Good morning";
@@ -105,6 +112,7 @@ public class DashboardView extends VBox {
         return header;
     }
 
+    /** Lays out the four KPI cards in a responsive grid. */
     private GridPane buildStats() {
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -125,6 +133,7 @@ public class DashboardView extends VBox {
         return grid;
     }
 
+    /** Two-column layout: GPA trend, attendance mix and notices. */
     private HBox buildMainColumns() {
         VBox gpaCard = Ui.card(14,
                 cardHeader("GPA Trend", "Semester GPA against your cumulative average", Icons.CHART),
@@ -157,6 +166,7 @@ public class DashboardView extends VBox {
         return columns;
     }
 
+    /** Standard card header with title, subtitle and icon. */
     private HBox cardHeader(String title, String subtitle, String icon) {
         StackPane iconBox = new StackPane(Icons.of(icon, 17));
         iconBox.getStyleClass().add("stat-icon");
@@ -171,6 +181,7 @@ public class DashboardView extends VBox {
         return header;
     }
 
+    /** Places a chart in a stack so an empty-state label can overlay it. */
     private StackPane chartStack(javafx.scene.chart.Chart chart, Label emptyLabel) {
         StackPane stack = new StackPane(chart, emptyLabel);
         emptyLabel.setVisible(false);
@@ -179,6 +190,7 @@ public class DashboardView extends VBox {
         return stack;
     }
 
+    /** Loads grades, attendance, courses and notices, then refreshes the UI. */
     private void loadData() {
         try {
             GradeDAO gradeDAO = new GradeDAO();
@@ -222,6 +234,7 @@ public class DashboardView extends VBox {
         }
     }
 
+    /** Shows a warning when overall attendance falls below the threshold. */
     private void updateWarning(AttendanceService.Overall overall) {
         warningSlot.getChildren().clear();
         if (overall.total() > 0 && overall.percentage() < 75) {
@@ -241,6 +254,7 @@ public class DashboardView extends VBox {
         }
     }
 
+    /** Builds the cumulative GPA trend line chart by semester. */
     private void updateGpaChart(List<GradeRecord> grades) {
         gpaChart.getData().clear();
         List<GpaService.SemesterGpa> trend = GpaService.trend(grades);
@@ -271,6 +285,7 @@ public class DashboardView extends VBox {
         gpaChart.getData().addAll(semesterSeries, cumulativeSeries);
     }
 
+    /** Fills the attendance pie chart with present/late/absent slices. */
     private void updateAttendanceChart(AttendanceService.Overall overall) {
         attendanceChart.getData().clear();
         boolean empty = overall.total() == 0;
@@ -288,6 +303,7 @@ public class DashboardView extends VBox {
         );
     }
 
+    /** Renders per-course attendance progress rows. */
     private void updateCourseAttendance(List<AttendanceSummary> summaries) {
         courseAttendanceBox.getChildren().clear();
         if (summaries.isEmpty()) {
@@ -324,6 +340,7 @@ public class DashboardView extends VBox {
         }
     }
 
+    /** Renders the latest notifications, or an empty state. */
     private void updateNotices(List<Notification> notifications) {
         noticesBox.getChildren().clear();
         if (notifications.isEmpty()) {
@@ -351,6 +368,7 @@ public class DashboardView extends VBox {
         }
     }
 
+    /** Small red banner used to surface load failures without blocking the page. */
     private HBox errorBanner(String message) {
         HBox banner = new HBox(10, Icons.of(Icons.ALERT, 18));
         Label label = new Label(message);
@@ -361,6 +379,7 @@ public class DashboardView extends VBox {
         return banner;
     }
 
+    /** Chooses the progress-bar colour band for an attendance percentage. */
     private String barVariant(double percentage) {
         if (percentage >= 75) {
             return "success";
@@ -371,11 +390,13 @@ public class DashboardView extends VBox {
         return "danger";
     }
 
+    /** Shortens a long semester label for chart axis ticks. */
     private String shortSemester(String label) {
         String shortened = label.replace("20", "").replace(" · ", " ");
         return shortened;
     }
 
+    /** Creates a consistent muted empty-state label. */
     private static Label emptyLabel(String text) {
         Label label = new Label(text);
         label.getStyleClass().add("muted");

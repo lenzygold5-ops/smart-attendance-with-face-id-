@@ -52,6 +52,10 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
     private boolean busy;
     private int sampleCount;
 
+    /**
+     * Opens the enrollment dialog for a student or staff member.
+     * Captures the required samples, trains the model and closes on success.
+     */
     public FaceEnrollmentDialog(Window owner, SubjectType type, int subjectId,
                                 String subjectName, int targetSamples) {
         this.type = type;
@@ -125,6 +129,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         refreshCount();
     }
 
+    /** Starts the camera thread and pushes frames into the preview. */
     private void startCamera() {
         stopCamera();
         session = new CameraSession(cameraIndex, CameraSession.Mode.ENROLLMENT,
@@ -147,6 +152,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         updateButtons();
     }
 
+    /** Saves the current face as a sample and reports progress. */
     private void captureSample() {
         if (session == null) {
             showStatus("Start the camera before capturing a sample.", "#B91C1C");
@@ -181,6 +187,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         }
     }
 
+    /** Retrains the appropriate recognizer once enough samples exist. */
     private void trainModel() {
         if (sampleCount < 2) {
             updateButtons();
@@ -218,6 +225,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         thread.start();
     }
 
+    /** Updates the "x of y samples" counter and progress bar. */
     private void refreshCount() {
         try {
             sampleCount = type == SubjectType.ADMIN
@@ -231,6 +239,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         updateButtons();
     }
 
+    /** Enables/disables capture and finish based on sample count and camera state. */
     private void updateButtons() {
         captureButton.setDisable(busy || session == null || sampleCount >= targetSamples);
         Button finish = (Button) getDialogPane().lookupButton(finishType);
@@ -239,6 +248,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         }
     }
 
+    /** Stops and releases the camera session. */
     private void stopCamera() {
         if (session != null) {
             session.close();
@@ -249,11 +259,13 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         updateButtons();
     }
 
+    /** Shows a status line in the supplied CSS colour. */
     private void showStatus(String message, String color) {
         status.setText(message);
         status.setStyle("-fx-text-fill: " + color + ";");
     }
 
+    /** Paints the "camera starting" placeholder over the preview. */
     private void showPlaceholder() {
         Object placeholder = previewStack.getProperties().get("placeholder");
         if (placeholder instanceof VBox box) {
@@ -262,6 +274,7 @@ public class FaceEnrollmentDialog extends Dialog<Void> {
         }
     }
 
+    /** Removes the preview placeholder once frames arrive. */
     private void hidePlaceholder() {
         Object placeholder = previewStack.getProperties().get("placeholder");
         if (placeholder instanceof VBox box) {

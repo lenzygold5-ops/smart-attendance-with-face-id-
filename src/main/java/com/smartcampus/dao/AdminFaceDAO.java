@@ -13,8 +13,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Data access for face images enrolled by staff/admin accounts.
+ * The image paths returned here feed the staff LBPH recognizer during training.
+ */
 public class AdminFaceDAO {
 
+    /** Stores one captured staff face image path. */
     public void add(int adminId, String imagePath) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -25,6 +30,7 @@ public class AdminFaceDAO {
         }
     }
 
+    /** Lists the enrolled face images for one admin. */
     public List<AdminFaceData> findByAdmin(int adminId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -41,6 +47,7 @@ public class AdminFaceDAO {
         }
     }
 
+    /** Groups every image path by admin id for recognizer training. */
     public Map<Integer, List<String>> allGroupedByAdmin() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -55,6 +62,7 @@ public class AdminFaceDAO {
         }
     }
 
+    /** Counts the images enrolled by one admin. */
     public int countByAdmin(int adminId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -66,6 +74,7 @@ public class AdminFaceDAO {
         }
     }
 
+    /** Counts all enrolled staff face images. */
     public int countAll() throws SQLException {
         try (Connection connection = Database.getConnection();
              Statement statement = connection.createStatement();
@@ -74,6 +83,7 @@ public class AdminFaceDAO {
         }
     }
 
+    /** Removes every stored face image belonging to an admin. */
     public void deleteByAdmin(int adminId) throws SQLException {
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(

@@ -2,6 +2,10 @@ package com.smartcampus.model;
 
 import java.time.LocalDate;
 
+/**
+ * Flattened attendance row for the admin report table.
+ * Joins the attendance entry with student and course details in one record.
+ */
 public record AdminAttendanceRow(
         int attendanceId,
         int studentId,

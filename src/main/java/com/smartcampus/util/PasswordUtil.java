@@ -9,9 +9,11 @@ public final class PasswordUtil {
 
     private static final int WORK_FACTOR = 12;
 
+    /** Utility class: prevent instantiation. */
     private PasswordUtil() {
     }
 
+    /** Hashes a plaintext password with BCrypt (cost 12). */
     public static String hash(String password) {
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("Password cannot be empty.");
@@ -22,6 +24,7 @@ public final class PasswordUtil {
         return BCrypt.hashpw(password, BCrypt.gensalt(WORK_FACTOR));
     }
 
+    /** Verifies a password against a BCrypt hash, returning false when invalid. */
     public static boolean verify(String password, String hash) {
         if (password == null || hash == null || hash.isBlank()) {
             return false;

@@ -16,14 +16,20 @@ public enum AdminRole {
         this.label = label;
     }
 
+    /** Value persisted in the {@code admins.admin_role} column. */
     public String databaseValue() {
         return databaseValue;
     }
 
+    /** Human-readable role name shown in the UI. */
     public String label() {
         return label;
     }
 
+    /**
+     * Maps a database value back to an enum constant, falling back to
+     * {@link #SUB_ADMIN} for unknown or legacy values.
+     */
     public static AdminRole fromDatabase(String value) {
         if (value != null) {
             for (AdminRole role : values()) {

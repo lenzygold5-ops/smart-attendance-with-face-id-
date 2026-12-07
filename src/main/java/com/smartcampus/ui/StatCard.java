@@ -16,6 +16,7 @@ public class StatCard extends VBox {
     private final Label valueLabel;
     private final Label hintLabel;
 
+    /** Creates a KPI card with a title, value, hint, accent and icon. */
     public StatCard(String title, String value, String hint, String accent, String iconPath) {
         super(10);
         getStyleClass().addAll("stat-card", accent);
@@ -40,10 +41,12 @@ public class StatCard extends VBox {
         getChildren().addAll(top, valueLabel, hintLabel);
     }
 
+    /** Updates the large metric value. */
     public void setValue(String value) {
         valueLabel.setText(value);
     }
 
+    /** Updates the secondary hint line. */
     public void setHint(String hint) {
         hintLabel.setText(hint);
     }

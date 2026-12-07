@@ -62,6 +62,7 @@ public class AdminAttendanceView extends VBox {
     private final Label filterSummary = Ui.muted("Showing every attendance record.");
     private List<Course> courses = List.of();
 
+    /** Builds the admin attendance report page. */
     public AdminAttendanceView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -75,6 +76,7 @@ public class AdminAttendanceView extends VBox {
         loadData();
     }
 
+    /** Page title with manual-entry, QR and refresh actions. */
     private HBox buildHeader() {
         Label title = new Label("Attendance records");
         title.getStyleClass().add("welcome-title");
@@ -98,6 +100,7 @@ public class AdminAttendanceView extends VBox {
         return header;
     }
 
+    /** Search, course and date filters. */
     private VBox buildFilters() {
         courseFilter.setPrefWidth(190);
         courseFilter.getStyleClass().add("form-combo");
@@ -118,6 +121,7 @@ public class AdminAttendanceView extends VBox {
         return Ui.card(10, heading, filters, filterSummary);
     }
 
+    /** Table card with count and filter summary. */
     private VBox buildTableCard() {
         VBox.setVgrow(table, Priority.ALWAYS);
         table.setPrefHeight(520);
@@ -126,6 +130,7 @@ public class AdminAttendanceView extends VBox {
         return card;
     }
 
+    /** Defines attendance columns and delete actions. */
     private void configureTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(new Label("No attendance records match these filters."));
@@ -193,6 +198,7 @@ public class AdminAttendanceView extends VBox {
         table.getColumns().addAll(date, student, matric, course, status, marked, action);
     }
 
+    /** Loads the course filter choices. */
     private void loadCourses() {
         try {
             courses = courseDAO.findAll();
@@ -211,6 +217,7 @@ public class AdminAttendanceView extends VBox {
         }
     }
 
+    /** Reloads the report using all active filters. */
     private void loadData() {
         try {
             String courseCode = courseFilter.getValue();
@@ -230,6 +237,7 @@ public class AdminAttendanceView extends VBox {
         }
     }
 
+    /** Opens the manual attendance entry dialog. */
     private void openManualDialog() {
         List<Student> students;
         try {
@@ -347,6 +355,7 @@ public class AdminAttendanceView extends VBox {
         dialog.showAndWait();
     }
 
+    /** Opens the QR check-in dialog for scanning student passes. */
     private void openQrDialog() {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("QR backup check-in");
@@ -412,6 +421,7 @@ public class AdminAttendanceView extends VBox {
         dialog.showAndWait();
     }
 
+    /** Builds a labelled filter/form field. */
     private VBox fieldBox(String label, javafx.scene.control.Control control) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");
@@ -422,12 +432,14 @@ public class AdminAttendanceView extends VBox {
         return box;
     }
 
+    /** Shows an inline dialog error. */
     private void showError(Label error, String message) {
         error.setText(message);
         error.setVisible(true);
         error.setManaged(true);
     }
 
+    /** Deletes an attendance record after confirmation. */
     private void removeRecord(AdminAttendanceRow row) {
         boolean confirmed = Ui.confirm(shell.window(), "Remove this attendance record?",
                 row.studentName() + " · " + row.courseCode() + " · " + row.date()

@@ -11,13 +11,20 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Attendance business rules.
+ * Aggregates per-course summaries into overall percentages and applies
+ * the configured low-attendance threshold for warnings.
+ */
 public class AttendanceService {
 
     public record Overall(int total, int present, int late, int absent, double percentage) {
+        /** Formats the overall percentage with one decimal. */
         public String percentageLabel() {
             return String.format("%.1f%%", percentage);
         }
 
+        /** Total classes attended, counting late arrivals too. */
         public int attended() {
             return present + late;
         }
@@ -26,11 +33,13 @@ public class AttendanceService {
     private final AttendanceDAO attendanceDAO;
     private final RegistrationDAO registrationDAO;
 
+    /** Wires the DAOs used by the service. */
     public AttendanceService() {
         this.attendanceDAO = new AttendanceDAO();
         this.registrationDAO = new RegistrationDAO();
     }
 
+    /** Rolls per-course summaries up into one overall attendance figure. */
     public static Overall overall(List<AttendanceSummary> summaries) {
         int total = 0;
         int present = 0;
@@ -69,6 +78,7 @@ public class AttendanceService {
         return true;
     }
 
+    /** Loads the per-course attendance summaries for a student. */
     public List<AttendanceSummary> summaries(int studentId) throws SQLException {
         return attendanceDAO.summariesForStudent(studentId);
     }

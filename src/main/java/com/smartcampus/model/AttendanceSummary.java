@@ -1,5 +1,9 @@
 package com.smartcampus.model;
 
+/**
+ * Per-course attendance totals.
+ * Percentage helpers treat late arrivals as attended, matching campus policy.
+ */
 public record AttendanceSummary(
         int courseId,
         String courseCode,
@@ -14,6 +18,7 @@ public record AttendanceSummary(
         return present + late;
     }
 
+    /** Percentage attended (present + late) out of total classes. */
     public double percentage() {
         if (total == 0) {
             return 0;
@@ -21,10 +26,12 @@ public record AttendanceSummary(
         return Math.round((attended() * 10000.0) / total) / 100.0;
     }
 
+    /** Percentage formatted with one decimal place. */
     public String percentageLabel() {
         return String.format("%.1f%%", percentage());
     }
 
+    /** True when attendance is strictly below the given threshold. */
     public boolean isBelow(int threshold) {
         return total > 0 && percentage() < threshold;
     }

@@ -27,6 +27,7 @@ import java.util.function.Consumer;
  */
 public class FaceLoginDialog extends Dialog<Void> {
 
+    /** Successful sign-in identity (exactly one of the fields is non-null). */
     public record Result(Student student, Admin admin) {
     }
 
@@ -44,6 +45,7 @@ public class FaceLoginDialog extends Dialog<Void> {
     private SubjectType streakType;
     private Integer streakId;
 
+    /** Opens the Face ID sign-in dialog and invokes the callback on a match. */
     public FaceLoginDialog(Window owner, Consumer<Result> onSuccess) {
         this.onSuccess = onSuccess;
         setTitle("Sign in with Face ID");
@@ -89,6 +91,7 @@ public class FaceLoginDialog extends Dialog<Void> {
         setOnHidden(event -> stopCamera());
     }
 
+    /** Starts the camera in login mode with the admin model checked first. */
     private void startCamera() {
         if (completed) {
             return;
@@ -117,6 +120,7 @@ public class FaceLoginDialog extends Dialog<Void> {
         session.start();
     }
 
+    /** Reacts to a confident recognition and completes sign-in. */
     private void handleMatch(CameraSession.FrameUpdate update) {
         if (completed || update.subjectId() == null || update.subjectType() == null) {
             consecutiveMatches = 0;
@@ -141,6 +145,7 @@ public class FaceLoginDialog extends Dialog<Void> {
         complete(update.subjectType(), update.subjectId());
     }
 
+    /** Loads the matched subject and passes the result to the callback. */
     private void complete(SubjectType type, int id) {
         completed = true;
         stopCamera();
@@ -171,11 +176,13 @@ public class FaceLoginDialog extends Dialog<Void> {
         }
     }
 
+    /** Shows a status line in the supplied CSS colour. */
     private void showStatus(String message, String color) {
         status.setText(message);
         status.setStyle("-fx-text-fill: " + color + ";");
     }
 
+    /** Stops and releases the camera session. */
     private void stopCamera() {
         if (session != null) {
             session.close();
@@ -189,6 +196,7 @@ public class FaceLoginDialog extends Dialog<Void> {
         }
     }
 
+    /** Removes the preview placeholder once frames arrive. */
     private void hidePlaceholder() {
         Object placeholder = previewStack.getProperties().get("placeholder");
         if (placeholder instanceof VBox box) {

@@ -14,6 +14,7 @@ public enum SubjectType {
         this.label = label;
     }
 
+    /** Display name used in enrollment and kiosk screens. */
     public String label() {
         return label;
     }

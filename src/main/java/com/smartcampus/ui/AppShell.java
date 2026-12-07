@@ -62,18 +62,21 @@ public class AppShell extends StackPane implements Disposable {
     private Node currentPage;
     private String currentKey;
 
+    /** Builds the shell for a signed-in student. */
     public AppShell(App app, Student student) {
         this(app, true);
         setNavigation(studentMode);
         navigate("dashboard");
     }
 
+    /** Builds the shell for a signed-in staff member. */
     public AppShell(App app, Admin admin) {
         this(app, false);
         setNavigation(studentMode);
         navigate("admin-overview");
     }
 
+    /** Shared constructor that assembles the sidebar, header and content area. */
     private AppShell(App app, boolean studentMode) {
         this.app = app;
         this.studentMode = studentMode;
@@ -92,6 +95,7 @@ public class AppShell extends StackPane implements Disposable {
         getChildren().addAll(root, toastLayer);
     }
 
+    /** Registers the navigation entries for the student or staff role. */
     private void setNavigation(boolean student) {
         if (student) {
             pageTitles.put("dashboard", "Dashboard");
@@ -129,6 +133,7 @@ public class AppShell extends StackPane implements Disposable {
         }
     }
 
+    /** Builds the branded left sidebar with navigation buttons and account footer. */
     private VBox buildSidebar() {
         VBox sidebar = new VBox();
         sidebar.getStyleClass().add("sidebar");
@@ -194,6 +199,7 @@ public class AppShell extends StackPane implements Disposable {
         return sidebar;
     }
 
+    /** Creates one sidebar navigation button wired to {@link #navigate(String)}. */
     private Button navButton(String key, String text, String iconPath) {
         Button button = new Button(text, Icons.of(iconPath, 18));
         button.getStyleClass().add("nav-item");
@@ -204,6 +210,7 @@ public class AppShell extends StackPane implements Disposable {
         return button;
     }
 
+    /** Builds the top bar with page title, theme toggle, notifications and logout. */
     private HBox buildHeader() {
         pageTitle.getStyleClass().add("page-title");
         pageSubtitle.getStyleClass().add("page-subtitle");
@@ -265,6 +272,7 @@ public class AppShell extends StackPane implements Disposable {
         return header;
     }
 
+    /** Creates the bell button that shows unread notifications. */
     private Button buildNotificationButton() {
         notificationBadge = new Label();
         notificationBadge.getStyleClass().add("notification-badge");
@@ -284,6 +292,7 @@ public class AppShell extends StackPane implements Disposable {
         return bellButton;
     }
 
+    /** Syncs the theme toggle icon with the active theme. */
     private void updateThemeButton() {
         if (themeButton == null) {
             return;
@@ -293,6 +302,7 @@ public class AppShell extends StackPane implements Disposable {
                 ThemeManager.isDark() ? "Switch to light mode" : "Switch to dark mode"));
     }
 
+    /** Reloads the unread notification count shown on the bell. */
     public void refreshNotificationBadge() {
         if (!studentMode || notificationBadge == null) {
             return;
@@ -308,6 +318,7 @@ public class AppShell extends StackPane implements Disposable {
         }
     }
 
+    /** Opens the notification popover and marks everything read. */
     private void showNotifications() {
         if (!studentMode) {
             return;
@@ -380,6 +391,7 @@ public class AppShell extends StackPane implements Disposable {
         }
     }
 
+    /** Renders one notification row with icon, title, message and relative time. */
     private HBox notificationRow(Notification notification) {
         Label dot = new Label("●");
         dot.getStyleClass().addAll("notification-dot",
@@ -406,6 +418,7 @@ public class AppShell extends StackPane implements Disposable {
         return row;
     }
 
+    /** Formats a timestamp as "just now", minutes, hours or a short date. */
     private String relativeTime(LocalDateTime time) {
         if (time == null) {
             return "";
@@ -428,6 +441,7 @@ public class AppShell extends StackPane implements Disposable {
         return time.format(DateTimeFormatter.ofPattern("d MMM"));
     }
 
+    /** Switches the content area to the requested page and updates the header. */
     public void navigate(String key) {
         if (!pageTitles.containsKey(key)) {
             return;
@@ -453,6 +467,7 @@ public class AppShell extends StackPane implements Disposable {
         refreshNotificationBadge();
     }
 
+    /** Factory that builds the view for a navigation key and user role. */
     private Node createView(String key) {
         return switch (key) {
             case "dashboard" -> new DashboardView(this);
@@ -472,12 +487,14 @@ public class AppShell extends StackPane implements Disposable {
         };
     }
 
+    /** Releases camera/thread resources held by the current page, if any. */
     private void disposeCurrentPage() {
         if (currentPage instanceof Disposable disposable) {
             disposable.dispose();
         }
     }
 
+    /** Asks for confirmation, then ends the session. */
     private void logout() {
         if (Ui.confirm(window(), "Log out of Smart Campus?", "You can sign back in at any time.", "Log out")) {
             disposeCurrentPage();
@@ -486,30 +503,37 @@ public class AppShell extends StackPane implements Disposable {
     }
 
     @Override
+    /** Stops any running page before the window closes. */
     public void dispose() {
         disposeCurrentPage();
     }
 
+    /** Returns the window that owns this shell. */
     public Window window() {
         return getScene() == null ? null : getScene().getWindow();
     }
 
+    /** Returns the application instance for navigation callbacks. */
     public App app() {
         return app;
     }
 
+    /** Shows a success toast. */
     public void toast(String message) {
         showToast(message, "toast-success", Icons.CHECK);
     }
 
+    /** Shows an error toast. */
     public void toastError(String message) {
         showToast(message, "toast-error", Icons.ALERT);
     }
 
+    /** Shows an informational toast. */
     public void toastInfo(String message) {
         showToast(message, "toast-info", Icons.BELL);
     }
 
+    /** Animates a toast into the overlay and removes it after a delay. */
     private void showToast(String message, String variant, String iconPath) {
         Label text = new Label(message);
         text.setWrapText(true);
@@ -535,6 +559,7 @@ public class AppShell extends StackPane implements Disposable {
         sequence.play();
     }
 
+    /** Returns the key of the page currently displayed. */
     public String currentKey() {
         return currentKey;
     }

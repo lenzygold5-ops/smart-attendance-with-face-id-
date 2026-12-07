@@ -33,12 +33,14 @@ import static org.bytedeco.opencv.global.opencv_imgproc.rectangle;
  */
 public final class CameraSession implements AutoCloseable {
 
+    /** What the camera session is being used for. */
     public enum Mode {
         ENROLLMENT,
         ATTENDANCE,
         LOGIN
     }
 
+    /** One processed camera frame: preview image, face box and recognition label. */
     public record FrameUpdate(
             Image image,
             FaceRecognitionService.FaceBox box,
@@ -50,9 +52,11 @@ public final class CameraSession implements AutoCloseable {
     ) {
     }
 
+    /** Snapshot of the detected face in grayscale plus its bounding box. */
     public record CapturedFace(Mat grayFace, FaceRecognitionService.FaceBox box) {
     }
 
+    /** Callback contract for preview frames and camera errors. */
     public interface Listener {
         void onFrame(FrameUpdate update);
 
@@ -72,10 +76,12 @@ public final class CameraSession implements AutoCloseable {
     private Map<Integer, Student> students = Map.of();
     private Map<Integer, Admin> admins = Map.of();
 
+    /** Convenience constructor that maps a recognise flag to a mode. */
     public CameraSession(int cameraIndex, boolean recognize, Listener listener) {
         this(cameraIndex, recognize ? Mode.ATTENDANCE : Mode.ENROLLMENT, listener);
     }
 
+    /** Creates a session for a specific mode and reads the confidence threshold. */
     public CameraSession(int cameraIndex, Mode mode, Listener listener) {
         this.cameraIndex = cameraIndex;
         this.mode = mode;
@@ -83,6 +89,7 @@ public final class CameraSession implements AutoCloseable {
         this.threshold = AppConfig.getDouble("face.confidence.threshold", 78);
     }
 
+    /** Starts the daemon camera thread (idempotent). */
     public void start() {
         if (thread != null) {
             return;
@@ -93,10 +100,12 @@ public final class CameraSession implements AutoCloseable {
         thread.start();
     }
 
+    /** True while the capture thread is active. */
     public boolean isRunning() {
         return running;
     }
 
+    /** Main capture loop: grabs frames, detects/recognises faces and notifies the listener. */
     private void run() {
         Java2DFrameConverter toImage = new Java2DFrameConverter();
         try {
@@ -203,6 +212,7 @@ public final class CameraSession implements AutoCloseable {
         }
     }
 
+    /** Matches a face against the student, staff or combined recognizers. */
     private FaceRecognitionService.Identity recognize(Mat grayFace) throws FaceRecognitionException {
         if (mode == Mode.LOGIN) {
             return FaceRecognitionService.recognizeIdentity(grayFace);
@@ -215,6 +225,7 @@ public final class CameraSession implements AutoCloseable {
                 prediction.confidence());
     }
 
+    /** Looks up the display name for a recognised identity. */
     private String resolveName(FaceRecognitionService.Identity identity) {
         if (identity.type() == SubjectType.ADMIN) {
             Admin admin = admins.get(identity.id());
@@ -224,6 +235,7 @@ public final class CameraSession implements AutoCloseable {
         return student == null ? "Student #" + identity.id() : student.fullname();
     }
 
+    /** Loads id-to-student mappings for on-screen labels. */
     private Map<Integer, Student> loadStudentRoster() {
         try {
             List<Student> roster = new StudentDAO().findAll(null);
@@ -237,6 +249,7 @@ public final class CameraSession implements AutoCloseable {
         }
     }
 
+    /** Loads id-to-admin mappings for on-screen labels. */
     private Map<Integer, Admin> loadAdminRoster() {
         try {
             List<Admin> roster = new AdminDAO().findAll();
@@ -253,6 +266,7 @@ public final class CameraSession implements AutoCloseable {
     /**
      * Grabs the current frame and returns a prepared face crop. Caller must close the Mat.
      */
+    /** Returns a copy of the latest detected face for enrollment capture. */
     public CapturedFace capture() throws FaceRecognitionException {
         synchronized (frameLock) {
             if (latestFrame == null || latestFrame.empty()) {
@@ -271,6 +285,7 @@ public final class CameraSession implements AutoCloseable {
     }
 
     @Override
+    /** Stops the thread and releases the camera and native buffers. */
     public void close() {
         running = false;
         Thread worker = thread;
@@ -291,6 +306,7 @@ public final class CameraSession implements AutoCloseable {
         }
     }
 
+    /** Stops the native frame grabber, ignoring shutdown errors. */
     private void stopGrabber() {
         OpenCVFrameGrabber current = grabber;
         grabber = null;
@@ -304,6 +320,7 @@ public final class CameraSession implements AutoCloseable {
         }
     }
 
+    /** Converts a camera exception into a friendly user message. */
     private String cameraMessage(Throwable t) {
         Throwable root = t;
         while (root.getCause() != null && root.getCause() != root) {

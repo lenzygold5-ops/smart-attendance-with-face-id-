@@ -27,11 +27,16 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
+/**
+ * Root JavaFX application: database bootstrap, splash screen and navigation
+ * between login, student and admin surfaces.
+ */
 public class App extends Application {
 
     private Stage stage;
     private Scene scene;
 
+    /** Creates the primary window, sizes it to the screen and starts bootstrap. */
     @Override
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
@@ -49,6 +54,7 @@ public class App extends Application {
         bootstrap();
     }
 
+    /** Initialises the database on a background thread, then shows the login screen. */
     private void bootstrap() {
         scene.setRoot(buildSplash());
         Task<Void> task = new Task<>() {
@@ -65,39 +71,46 @@ public class App extends Application {
         thread.start();
     }
 
+    /** Clears the session and navigates to the login screen. */
     public void showLogin() {
         Session.clear();
         scene.setRoot(new LoginView(this));
         stage.setTitle(AppConfig.appName() + " · Sign in");
     }
 
+    /** Clears the session and opens the student registration form. */
     public void showRegister() {
         Session.clear();
         scene.setRoot(new RegisterView(this));
         stage.setTitle(AppConfig.appName() + " · Create account");
     }
 
+    /** Starts a student session and builds the student shell. */
     public void showStudentHome(Student student) {
         Session.login(student);
         scene.setRoot(new AppShell(this, student));
         stage.setTitle(AppConfig.appName() + " · " + student.fullname());
     }
 
+    /** Starts a staff session and builds the admin shell. */
     public void showAdminHome(Admin admin) {
         Session.login(admin);
         scene.setRoot(new AppShell(this, admin));
         stage.setTitle(AppConfig.appName() + " · Administrator");
     }
 
+    /** Ends the current session and returns to sign-in. */
     public void logout() {
         Session.clear();
         showLogin();
     }
 
+    /** Exposes the primary stage to dialogs that need an owner window. */
     public Stage stage() {
         return stage;
     }
 
+    /** Builds the branded splash/loading screen shown during bootstrap. */
     private Parent buildSplash() {
         StackPane root = new StackPane();
         root.getStyleClass().add("splash");
@@ -116,6 +129,7 @@ public class App extends Application {
         return root;
     }
 
+    /** Shows the database failure screen with a retry action and root cause. */
     private void showDatabaseError(Throwable failure) {
         Throwable root = failure;
         while (root.getCause() != null && root.getCause() != root) {

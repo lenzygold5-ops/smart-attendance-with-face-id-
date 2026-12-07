@@ -37,6 +37,11 @@ import javafx.scene.layout.VBox;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/**
+ * Student attendance page.
+ * Shows per-course percentages, a filterable history table and the signed
+ * QR check-in pass for offline verification.
+ */
 public class AttendanceView extends VBox {
 
     private final AppShell shell;
@@ -56,6 +61,7 @@ public class AttendanceView extends VBox {
     private List<AttendanceRecord> allRecords = List.of();
     private List<AttendanceSummary> summaries = List.of();
 
+    /** Builds the attendance page for the signed-in student. */
     public AttendanceView(AppShell shell) {
         this.shell = shell;
         this.student = Session.student();
@@ -67,6 +73,7 @@ public class AttendanceView extends VBox {
         loadData();
     }
 
+    /** Page title, QR action and refresh control. */
     private HBox buildHeader() {
         Label title = new Label("Show up. Stay on track.");
         title.getStyleClass().add("welcome-title");
@@ -87,6 +94,7 @@ public class AttendanceView extends VBox {
         return header;
     }
 
+    /** Lays out the four attendance KPI cards. */
     private HBox buildStats() {
         HBox row = new HBox(16, overallCard, classesCard, attendedCard, absentCard);
         for (Node child : row.getChildren()) {
@@ -95,6 +103,7 @@ public class AttendanceView extends VBox {
         return row;
     }
 
+    /** Builds the per-course breakdown and history table columns. */
     private HBox buildContent() {
         VBox recordsCard = new VBox(12);
         recordsCard.getStyleClass().add("card");
@@ -128,6 +137,7 @@ public class AttendanceView extends VBox {
         return content;
     }
 
+    /** Defines the history table columns and status styling. */
     private void configureTable() {
         recordsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         recordsTable.setPlaceholder(new Label("No attendance records yet."));
@@ -158,6 +168,7 @@ public class AttendanceView extends VBox {
         recordsTable.getColumns().addAll(date, course, status, marked);
     }
 
+    /** Reloads history and summaries from the database. */
     private void loadData() {
         try {
             summaries = attendanceDAO.summariesForStudent(student.id());
@@ -184,6 +195,7 @@ public class AttendanceView extends VBox {
         }
     }
 
+    /** Shows or hides the low-attendance warning banner. */
     private void updateWarning(AttendanceService.Overall overall) {
         warningSlot.getChildren().clear();
         if (overall.total() == 0) {
@@ -205,6 +217,7 @@ public class AttendanceView extends VBox {
         }
     }
 
+    /** Renders one progress row per registered course. */
     private void updateBreakdown() {
         breakdownBox.getChildren().clear();
         if (summaries.isEmpty()) {
@@ -232,6 +245,7 @@ public class AttendanceView extends VBox {
         }
     }
 
+    /** Rebuilds the course filter choices from the loaded history. */
     private void updateFilterOptions() {
         String selected = courseFilter.getValue();
         java.util.List<String> options = new java.util.ArrayList<>();
@@ -245,6 +259,7 @@ public class AttendanceView extends VBox {
         }
     }
 
+    /** Applies the selected course filter to the history table. */
     private void applyFilter() {
         String selected = courseFilter.getValue();
         if (selected == null || selected.equals("All courses")) {
@@ -256,6 +271,7 @@ public class AttendanceView extends VBox {
         }
     }
 
+    /** Opens the signed QR pass dialog for offline check-in. */
     private void openQrDialog() {
         List<Course> courses;
         try {

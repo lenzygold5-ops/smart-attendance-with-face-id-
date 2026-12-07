@@ -43,6 +43,7 @@ import static org.bytedeco.opencv.global.opencv_imgproc.resize;
  */
 public final class FaceRecognitionService {
 
+    /** Side length (pixels) of the square grayscale crops fed to the recognizer. */
     public static final int FACE_SIZE = 200;
     private static final Object LOCK = new Object();
     private static final DateTimeFormatter FILE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS");
@@ -54,15 +55,19 @@ public final class FaceRecognitionService {
     private static volatile String lastError = "";
     private static volatile int unknownRecognitions = 0;
 
+    /** Bounding rectangle of a detected face, in pixel coordinates. */
     public record FaceBox(int x, int y, int width, int height) {
+        /** Returns the pixel area of the box, used to pick the largest face. */
         public int area() {
             return width * height;
         }
     }
 
+    /** A detected face: its bounding box plus the equalized 200x200 grayscale crop. */
     public record Detection(FaceBox box, Mat grayFace) {
     }
 
+    /** A raw LBPH match: the predicted id and its distance-based confidence score. */
     public record Prediction(int studentId, double confidence) {
     }
 
@@ -70,6 +75,7 @@ public final class FaceRecognitionService {
     public record Identity(SubjectType type, int id, double confidence) {
     }
 
+    /** Outcome of a training run: how many people and images were used. */
     public record TrainingResult(int students, int images) {
     }
 
@@ -84,6 +90,7 @@ public final class FaceRecognitionService {
         return lastError;
     }
 
+    /** Returns true when the OpenCV detector loads successfully; never throws. */
     public static boolean isAvailable() {
         try {
             ensureReady();
@@ -137,12 +144,9 @@ public final class FaceRecognitionService {
     }
 
     /**
-     * Detects the largest face in a BGR frame and returns an equalized 200x200 grayscale crop.
-     * The caller owns the returned Mat and must close it.
-     */
-    /**
-     * Runs the Haar frontal-face detector over a BGR frame and returns the first
-     * face box plus its grayscale image (for enrollment or recognition).
+     * Runs the Haar frontal-face detector over a BGR frame and returns the largest
+     * face box plus its equalized 200x200 grayscale crop. The caller owns the
+     * returned Mat and must close it.
      */
     public static Detection detect(Mat bgrFrame) throws FaceRecognitionException {
         ensureReady();
@@ -177,10 +181,12 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Saves a student's grayscale face crop and returns the stored file path. */
     public static String saveFaceImage(int studentId, Mat grayFace) throws FaceRecognitionException {
         return saveFaceImage(SubjectType.STUDENT, studentId, grayFace);
     }
 
+    /** Saves a face crop under the subject's folder and returns the stored file path. */
     public static String saveFaceImage(SubjectType type, int subjectId, Mat grayFace)
             throws FaceRecognitionException {
         if (grayFace == null || grayFace.empty()) {
@@ -202,6 +208,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Returns how many face samples a student has enrolled (0 on DB error). */
     public static int countEnrollmentImages(int studentId) {
         try {
             return new FaceDAO().countByStudent(studentId);
@@ -210,6 +217,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Returns how many face samples a staff member has enrolled (0 on DB error). */
     public static int countAdminEnrollmentImages(int adminId) {
         try {
             return new AdminFaceDAO().countByAdmin(adminId);
@@ -228,28 +236,29 @@ public final class FaceRecognitionService {
         return Files.exists(AppConfig.adminFaceModelPath());
     }
 
+    /** Returns the number of students with at least one enrolled face image. */
     public static int enrolledStudentCount() throws SQLException {
         return new FaceDAO().allGroupedByStudent().size();
     }
 
+    /** Returns the number of staff members with at least one enrolled face image. */
     public static int enrolledAdminCount() throws SQLException {
         return new AdminFaceDAO().allGroupedByAdmin().size();
     }
 
+    /** Returns the running count of faces rejected by the model since startup. */
     public static int unknownRecognitions() {
         return unknownRecognitions;
     }
 
+    /** Records one rejected/unknown face for dashboard statistics. */
     public static void registerUnknownRecognition() {
         unknownRecognitions++;
     }
 
     /**
      * Trains the student attendance model from every image in face_data.
-     */
-    /**
-     * Entry point for training: picks the correct recognizer (student or admin)
-     * based on the enrollment data that was collected.
+     * Kept as the generic entry point used by the enrollment flows.
      */
     public static TrainingResult trainModel() throws FaceRecognitionException {
         return trainStudentModel();
@@ -280,9 +289,6 @@ public final class FaceRecognitionService {
     /**
      * Trains the staff sign-in model from every image in admin_face_data.
      */
-    /**
-     * Trains the staff/admin LBPH recognizer from all enrolled admin face images.
-     */
     public static TrainingResult trainAdminModel() throws FaceRecognitionException {
         ensureReady();
         synchronized (LOCK) {
@@ -302,6 +308,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Shared LBPH training routine: loads images, trains, saves and returns the result. */
     private static TrainingResult train(Map<Integer, List<String>> data, Path modelPath)
             throws FaceRecognitionException {
         List<Mat> images = new ArrayList<>();
@@ -353,6 +360,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Loads a saved LBPH model from disk and applies the configured threshold. */
     private static LBPHFaceRecognizer loadRecognizer(Path modelPath) throws FaceRecognitionException {
         try {
             LBPHFaceRecognizer loaded = LBPHFaceRecognizer.create();
@@ -400,6 +408,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Runs one recognizer and wraps the label/confidence arrays into a Prediction. */
     private static Prediction predictWith(LBPHFaceRecognizer recognizer, Mat grayFace)
             throws FaceRecognitionException {
         try {
@@ -441,6 +450,7 @@ public final class FaceRecognitionService {
         return best;
     }
 
+    /** Lazily loads the student model the first time it is needed. */
     public static void ensureRecognizer() throws FaceRecognitionException {
         if (studentRecognizer != null) {
             return;
@@ -457,6 +467,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Lazily loads the staff model the first time it is needed. */
     public static void ensureAdminRecognizer() throws FaceRecognitionException {
         if (adminRecognizer != null) {
             return;
@@ -473,14 +484,17 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Deletes all face samples for a student (convenience overload). */
     public static void resetEnrollment(int studentId) throws FaceRecognitionException {
         resetEnrollment(SubjectType.STUDENT, studentId);
     }
 
+    /** Deletes all face samples for a staff member (convenience overload). */
     public static void resetAdminEnrollment(int adminId) throws FaceRecognitionException {
         resetEnrollment(SubjectType.ADMIN, adminId);
     }
 
+    /** Deletes a subject's stored face files + rows and rebuilds that model. */
     public static void resetEnrollment(SubjectType type, int subjectId) throws FaceRecognitionException {
         synchronized (LOCK) {
             try {
@@ -505,6 +519,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Retrains the student model from remaining samples, or deletes it when too few. */
     private static void rebuildStudentModelAfterRemoval() throws FaceRecognitionException {
         try {
             Map<Integer, List<String>> remaining = new FaceDAO().allGroupedByStudent();
@@ -528,6 +543,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Retrains the staff model from remaining samples, or deletes it when too few. */
     private static void rebuildAdminModelAfterRemoval() throws FaceRecognitionException {
         try {
             Map<Integer, List<String>> remaining = new AdminFaceDAO().allGroupedByAdmin();
@@ -551,6 +567,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Closes and drops both cached recognizers so the next call reloads from disk. */
     public static void invalidateModel() {
         synchronized (LOCK) {
             if (studentRecognizer != null) {
@@ -564,6 +581,7 @@ public final class FaceRecognitionService {
         }
     }
 
+    /** Walks to the root cause and formats a user-friendly OpenCV error message. */
     private static String friendly(Throwable t) {
         Throwable root = t;
         while (root.getCause() != null && root.getCause() != root) {

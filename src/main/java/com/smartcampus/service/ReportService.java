@@ -48,6 +48,7 @@ public final class ReportService {
     private static final DateTimeFormatter FILE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
     private static final DateTimeFormatter DISPLAY_STAMP = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm");
 
+    /** Builds a PDF academic transcript for a student and returns its path. */
     public Path transcript(Student student, List<GradeRecord> grades) throws IOException {
         Path path = reportPath("transcript", student);
         Document document = new Document(PageSize.A4, 42, 42, 48, 54);
@@ -103,6 +104,7 @@ public final class ReportService {
         return path;
     }
 
+    /** Builds a PDF attendance report with per-course summaries. */
     public Path attendanceReport(Student student, List<AttendanceSummary> summaries,
                                  List<AttendanceRecord> records) throws IOException {
         Path path = reportPath("attendance", student);
@@ -188,6 +190,7 @@ public final class ReportService {
         return path;
     }
 
+    /** Builds a one-page PDF summary of a student's academic standing. */
     public Path studentSummary(Student student, int registeredCourses, int registeredUnits,
                                List<GradeRecord> grades, List<AttendanceSummary> summaries)
             throws IOException {
@@ -295,10 +298,12 @@ public final class ReportService {
         return path;
     }
 
+    /** Returns (and creates) the directory where PDFs are written. */
     public Path reportsDirectory() {
         return AppConfig.reportsDirectory();
     }
 
+    /** Adds one semester's grade table to the transcript. */
     private void addSemesterTable(Document document, String semester, List<GradeRecord> grades)
             throws IOException {
         try {
@@ -347,6 +352,7 @@ public final class ReportService {
         }
     }
 
+    /** Adds the branded report header with title, subtitle and timestamp. */
     private void addHeader(Document document, String title, String subtitle) throws IOException {
         try {
             Paragraph institution = new Paragraph(AppConfig.institution().toUpperCase(),
@@ -375,6 +381,7 @@ public final class ReportService {
         }
     }
 
+    /** Adds the student identity block to a report. */
     private void addStudentInfo(Document document, Student student) throws IOException {
         try {
             PdfPTable info = new PdfPTable(new float[]{1.1f, 2.9f, 1.1f, 2.2f});
@@ -394,6 +401,7 @@ public final class ReportService {
         }
     }
 
+    /** Adds a label/value cell pair to an info table. */
     private void addInfoCell(PdfPTable table, String label, String value) {
         PdfPCell labelCell = new PdfPCell(new Phrase(label.toUpperCase(), font(7.5f, Font.BOLD, MUTED)));
         labelCell.setBorder(Rectangle.NO_BORDER);
@@ -406,6 +414,7 @@ public final class ReportService {
         table.addCell(valueCell);
     }
 
+    /** Adds a highlighted summary metric cell. */
     private void addSummaryCell(PdfPTable table, String label, String value, boolean highlight) {
         PdfPCell labelCell = new PdfPCell(new Phrase(label, font(8, Font.NORMAL, MUTED)));
         labelCell.setBackgroundColor(SOFT);
@@ -420,6 +429,7 @@ public final class ReportService {
         table.addCell(valueCell);
     }
 
+    /** Adds a KPI tile used on the student summary report. */
     private void addKpi(PdfPTable table, String label, String value, String hint, boolean positive) {
         Paragraph labelParagraph = new Paragraph(label.toUpperCase(), font(7.5f, Font.BOLD, MUTED));
         labelParagraph.setSpacingAfter(4);
@@ -436,6 +446,7 @@ public final class ReportService {
         table.addCell(cell);
     }
 
+    /** Adds the overall totals row beneath an attendance table. */
     private void addTotalRow(PdfPTable table, AttendanceService.Overall overall) {
         PdfPCell label = new PdfPCell(new Phrase("Overall attendance", font(8.5f, Font.BOLD, NAVY)));
         label.setColspan(3);
@@ -461,6 +472,7 @@ public final class ReportService {
         table.addCell(percent);
     }
 
+    /** Adds a styled table header cell. */
     private void addHeaderCell(PdfPTable table, String text) {
         PdfPCell cell = new PdfPCell(new Phrase(text.toUpperCase(), font(7.5f, Font.BOLD, Color.WHITE)));
         cell.setBackgroundColor(NAVY);
@@ -470,6 +482,7 @@ public final class ReportService {
         table.addCell(cell);
     }
 
+    /** Adds a body cell with alignment and optional warning colour. */
     private void addCell(PdfPTable table, String text, int alignment, boolean warning) {
         PdfPCell cell = new PdfPCell(new Phrase(text == null ? "" : text,
                 font(8.8f, warning ? Font.BOLD : Font.NORMAL, warning ? AMBER : NAVY)));
@@ -479,6 +492,7 @@ public final class ReportService {
         table.addCell(cell);
     }
 
+    /** Creates a styled section heading paragraph. */
     private Paragraph sectionHeading(String text) {
         Paragraph paragraph = new Paragraph(text, font(11.5f, Font.BOLD, NAVY));
         paragraph.setSpacingBefore(4);
@@ -486,12 +500,14 @@ public final class ReportService {
         return paragraph;
     }
 
+    /** Creates an empty spacer paragraph of the given height. */
     private Paragraph spacer(float height) {
         Paragraph paragraph = new Paragraph(" ", font(height, Font.NORMAL, Color.WHITE));
         paragraph.setSpacingAfter(height);
         return paragraph;
     }
 
+    /** Adds the confidentiality footer to the current page. */
     private void addFooter(Document document) throws IOException {
         try {
             Paragraph footer = new Paragraph(
@@ -507,10 +523,12 @@ public final class ReportService {
         }
     }
 
+    /** Creates a font with size, style and colour. */
     private Font font(float size, int style, Color color) {
         return FontFactory.getFont(FontFactory.HELVETICA, size, style, color);
     }
 
+    /** Formats a GPA value to two decimal places. */
     private String format(double value) {
         if (value == Math.rint(value)) {
             return String.valueOf((long) value);
@@ -518,6 +536,7 @@ public final class ReportService {
         return String.format("%.1f", value);
     }
 
+    /** Builds a unique report filename inside the reports directory. */
     private Path reportPath(String prefix, Student student) {
         String base = student.matricNo() == null ? "student"
                 : student.matricNo().replaceAll("[^A-Za-z0-9]+", "_");

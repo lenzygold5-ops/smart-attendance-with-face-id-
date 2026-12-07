@@ -51,6 +51,7 @@ public class AdminGradesView extends VBox {
     private final TextField searchField = Ui.searchField("Search student, matric number or course code…");
     private final Label countBadge = Ui.badge("0 results", "badge-info");
 
+    /** Builds the admin grade book page. */
     public AdminGradesView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -61,6 +62,7 @@ public class AdminGradesView extends VBox {
         loadData();
     }
 
+    /** Page title with record-grade and refresh actions. */
     private HBox buildHeader() {
         Label title = new Label("Grade records");
         title.getStyleClass().add("welcome-title");
@@ -79,6 +81,7 @@ public class AdminGradesView extends VBox {
         return header;
     }
 
+    /** Search toolbar and grade table card. */
     private VBox buildTableCard() {
         HBox toolbar = new HBox(10, searchField);
         toolbar.setAlignment(Pos.CENTER_LEFT);
@@ -92,6 +95,7 @@ public class AdminGradesView extends VBox {
         return card;
     }
 
+    /** Defines grade columns and row actions. */
     private void configureTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(new Label("No results match this search."));
@@ -186,6 +190,7 @@ public class AdminGradesView extends VBox {
         table.getColumns().addAll(student, matric, course, session, units, score, grade, points, actions);
     }
 
+    /** Reloads grades using the current search text. */
     private void loadData() {
         try {
             List<AdminGradeRow> rows = gradeDAO.findAll(searchField.getText());
@@ -196,6 +201,7 @@ public class AdminGradesView extends VBox {
         }
     }
 
+    /** Opens the edit dialog for an existing grade row. */
     private void openEditDialog(AdminGradeRow row) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Update result");
@@ -272,6 +278,7 @@ public class AdminGradesView extends VBox {
         dialog.showAndWait();
     }
 
+    /** Opens the dialog for recording a new grade. */
     private void openRecordDialog() {
         List<Student> students;
         List<Course> courses;
@@ -414,6 +421,7 @@ public class AdminGradesView extends VBox {
         dialog.showAndWait();
     }
 
+    /** Builds a labelled form field. */
     private VBox fieldBox(String label, Node control) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");
@@ -423,6 +431,7 @@ public class AdminGradesView extends VBox {
         return box;
     }
 
+    /** Deletes a grade after confirmation. */
     private void deleteGrade(AdminGradeRow row) {
         boolean confirmed = Ui.confirm(shell.window(), "Delete this result?",
                 row.studentName() + " · " + row.courseCode() + " · " + row.grade()
@@ -440,6 +449,7 @@ public class AdminGradesView extends VBox {
         }
     }
 
+    /** Formats a numeric score without a trailing {@code .0}. */
     private String scoreLabel(double score) {
         if (score == Math.rint(score)) {
             return String.valueOf((int) score);

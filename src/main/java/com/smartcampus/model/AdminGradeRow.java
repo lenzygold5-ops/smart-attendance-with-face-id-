@@ -1,5 +1,9 @@
 package com.smartcampus.model;
 
+/**
+ * Flattened grade row for the admin grade book.
+ * Combines a grade entry with the student and course information needed for display.
+ */
 public record AdminGradeRow(
         int gradeId,
         int studentId,
@@ -15,6 +19,7 @@ public record AdminGradeRow(
         String grade,
         int gradePoint
 ) {
+    /** Formats session and semester for the admin grade book. */
     public String semesterLabel() {
         return academicSession + " · " + semester;
     }

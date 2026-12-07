@@ -12,6 +12,11 @@ import java.sql.SQLException;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+/**
+ * Authentication and account lifecycle rules.
+ * Validates credentials and input, hashes passwords, creates students and
+ * manages super-admin/sub-admin accounts.
+ */
 public class AuthService {
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -21,6 +26,7 @@ public class AuthService {
     private final StudentDAO studentDAO = new StudentDAO();
     private final AdminDAO adminDAO = new AdminDAO();
 
+    /** Authenticates a student by matric number/email and password. */
     public Student loginStudent(String identifier, String password) throws SQLException, ValidationException {
         if (identifier == null || identifier.isBlank()) {
             throw new ValidationException("Enter your matric number or email address.");
@@ -35,6 +41,7 @@ public class AuthService {
         return student.get();
     }
 
+    /** Authenticates a staff member by username/email and password. */
     public Admin loginAdmin(String identifier, String password) throws SQLException, ValidationException {
         if (identifier == null || identifier.isBlank()) {
             throw new ValidationException("Enter your username or email address.");
@@ -91,6 +98,9 @@ public class AuthService {
                 new SQLException("The staff account was created but could not be loaded."));
     }
 
+    /**
+     * Validates and creates a student account, returning the stored record.
+     */
     public Student register(String fullname, String matricNo, String email, String department,
                             int level, String password, String confirmPassword)
             throws SQLException, ValidationException {

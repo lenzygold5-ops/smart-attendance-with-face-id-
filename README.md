@@ -79,6 +79,11 @@ $env:JAVA_HOME = "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 202
 
 `run.bat` detects the bundled Maven and the IntelliJ runtime automatically.
 
+> **IntelliJ users:** run the shared **SmartCampusAssistant** configuration (main class
+> `com.smartcampus.Launcher`). Never run `com.smartcampus.App` directly — that produces
+> *"JavaFX runtime components are missing"* because the main class must not extend
+> `javafx.application.Application` when JavaFX is on the classpath.
+
 ### 3. Sign in
 
 | Role | Username | Password |
@@ -110,6 +115,11 @@ Smart Campus Assistant/
 ├── SmartCampusAssistant.bat   # starts the bundled portable MySQL (if present) and launches the app
 └── lib/                        # smart-campus-assistant-<version>.jar + all runtime dependencies
 ```
+
+The launcher puts the JavaFX jars on the module path (`--module-path ... --add-modules
+javafx.controls,javafx.swing`), which is the supported way to start JavaFX. A plain
+`java -cp ...` start of `com.smartcampus.App` will fail with *"JavaFX runtime components are
+missing"*, so always use the script or `mvn javafx:run`.
 
 To run a downloaded copy:
 
@@ -293,7 +303,7 @@ automatically when MySQL is not reachable.
 | --- | --- |
 | App says the database is not reachable | Run `tools\start-db.ps1`, then press **Retry connection**. |
 | Port 3307 is already in use | Stop the other MySQL instance or change the port in `tools\my.ini`, `db.properties` and `src/main/resources/db.properties`. |
-| `JAVA_HOME` or JavaFX errors | Point `JAVA_HOME` at a JDK 21+ installation and rerun `run.bat`. |
+| `JAVA_HOME` or JavaFX errors | Point `JAVA_HOME` at a JDK 21+ installation. Use `run.bat` / `SmartCampusAssistant.bat`, which load JavaFX on the module path. Never run `com.smartcampus.App` directly. |
 | Camera does not start | Check that no other application is using the webcam; change `face.camera.index` if needed. |
 | Face recognition rejects a student | Re-enroll with more samples in even lighting; adjust `face.confidence.threshold` only if necessary. |
 | Reports folder is empty | Generate a report from the admin **Reports** page; files are written to `data/reports`. |

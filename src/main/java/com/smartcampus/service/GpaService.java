@@ -8,11 +8,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Nigerian 5-point grading scale.
- * A = 70-100 (5), B = 60-69 (4), C = 50-59 (3), D = 45-49 (2), E = 40-44 (1), F = below 40 (0).
+ * Grade and GPA math on the Nigerian 5-point scale.
+ * <p>
+ * A = 70-100 (5 points), B = 60-69 (4), C = 50-59 (3), D = 45-49 (2),
+ * E = 40-44 (1), F = below 40 (0). Provides weighted GPA and degree
+ * classification helpers.
  */
 public final class GpaService {
 
+    /** Aggregated GPA figures with the credit units and degree classification. */
     public record GpaResult(int units, double points, double gpa, String classification) {
         public String gpaLabel() {
             return String.format("%.2f", gpa);
@@ -23,12 +27,15 @@ public final class GpaService {
         }
     }
 
+    /** GPA for one semester, used as a point on the trend chart. */
     public record SemesterGpa(String label, double gpa, int units) {
     }
 
+    /** Utility class: prevent instantiation. */
     private GpaService() {
     }
 
+    /** Maps a numeric score to a letter grade on the five-point scale. */
     public static String gradeFor(double score) {
         requireValidScore(score);
         if (score >= 70) {
@@ -49,6 +56,7 @@ public final class GpaService {
         return "F";
     }
 
+    /** Returns the grade point (5 for A down to 0 for F). */
     public static int gradePointFor(double score) {
         requireValidScore(score);
         if (score >= 70) {
@@ -69,6 +77,7 @@ public final class GpaService {
         return 0;
     }
 
+    /** Computes cumulative GPA over every supplied grade. */
     public static GpaResult calculate(List<GradeRecord> grades) {
         int units = 0;
         int points = 0;
@@ -80,10 +89,12 @@ public final class GpaService {
         return new GpaResult(units, points, gpa, classification(gpa, units));
     }
 
+    /** Computes GPA for the most recent semester represented in the list. */
     public static GpaResult forSemester(List<GradeRecord> grades) {
         return calculate(grades);
     }
 
+    /** Builds the semester-by-semester GPA series for the trend chart. */
     public static List<SemesterGpa> trend(List<GradeRecord> grades) {
         Map<String, List<GradeRecord>> bySemester = new TreeMap<>();
         for (GradeRecord grade : grades) {
@@ -97,6 +108,7 @@ public final class GpaService {
         return List.copyOf(results.values());
     }
 
+    /** Returns the degree classification for a GPA and unit count. */
     public static String classification(double gpa, int units) {
         if (units == 0) {
             return "No results yet";
@@ -116,10 +128,12 @@ public final class GpaService {
         return "Pass";
     }
 
+    /** Rounds to two decimal places. */
     private static double round(double value) {
         return Math.round(value * 100.0) / 100.0;
     }
 
+    /** Rejects scores outside the valid 0-100 range. */
     private static void requireValidScore(double score) {
         if (score < 0 || score > 100 || Double.isNaN(score)) {
             throw new IllegalArgumentException("Score must be between 0 and 100.");

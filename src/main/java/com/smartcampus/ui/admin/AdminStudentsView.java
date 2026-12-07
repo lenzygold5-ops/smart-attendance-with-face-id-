@@ -62,6 +62,7 @@ public class AdminStudentsView extends VBox {
     private final TextField searchField = Ui.searchField("Search name, matric number, email or department…");
     private final Label countBadge = Ui.badge("0 students", "badge-info");
 
+    /** Builds the student management page. */
     public AdminStudentsView(AppShell shell) {
         this.shell = shell;
         getStyleClass().add("page");
@@ -72,6 +73,7 @@ public class AdminStudentsView extends VBox {
         loadData();
     }
 
+    /** Page title with add-student and refresh actions. */
     private HBox buildHeader() {
         Label title = new Label("Student directory");
         title.getStyleClass().add("welcome-title");
@@ -90,6 +92,7 @@ public class AdminStudentsView extends VBox {
         return header;
     }
 
+    /** Search toolbar and student table card. */
     private VBox buildTableCard() {
         HBox toolbar = new HBox(10, searchField);
         toolbar.setAlignment(Pos.CENTER_LEFT);
@@ -103,6 +106,7 @@ public class AdminStudentsView extends VBox {
         return card;
     }
 
+    /** Defines student columns and row action buttons. */
     private void configureTable() {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.setPlaceholder(new Label("No students match this search."));
@@ -188,6 +192,7 @@ public class AdminStudentsView extends VBox {
         });
     }
 
+    /** Reloads students using the current search text. */
     private void loadData() {
         try {
             List<Student> students = studentDAO.findAll(searchField.getText());
@@ -198,6 +203,7 @@ public class AdminStudentsView extends VBox {
         }
     }
 
+    /** Opens the student profile with grades, attendance and photo. */
     private void openProfile(Student student) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Student profile");
@@ -315,6 +321,7 @@ public class AdminStudentsView extends VBox {
         }
     }
 
+    /** Small labelled stat used inside the profile dialog. */
     private VBox miniStat(String label, String value, String hint) {
         Label labelNode = new Label(label.toUpperCase());
         labelNode.getStyleClass().add("stat-label");
@@ -330,6 +337,7 @@ public class AdminStudentsView extends VBox {
         return box;
     }
 
+    /** Opens the add/edit student form; {@code existing} is null when adding. */
     private void openStudentDialog(Student existing) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle(existing == null ? "Add student" : "Edit student");
@@ -427,6 +435,7 @@ public class AdminStudentsView extends VBox {
         }
     }
 
+    /** Builds a labelled form field. */
     private VBox fieldBox(String label, javafx.scene.control.Control control) {
         Label fieldLabel = new Label(label);
         fieldLabel.getStyleClass().add("form-label");
@@ -437,6 +446,7 @@ public class AdminStudentsView extends VBox {
         return box;
     }
 
+    /** Deletes a student and their dependent records after confirmation. */
     private void deleteStudent(Student student) {
         boolean confirmed = Ui.confirm(shell.window(), "Delete " + student.fullname() + "?",
                 "This permanently removes the student and every related record — registrations, "
