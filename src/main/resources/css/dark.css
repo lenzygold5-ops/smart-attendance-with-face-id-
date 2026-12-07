@@ -153,18 +153,6 @@
     -fx-background-color: #1E2A41;
 }
 
-.demo-box {
-    -fx-background-color: #0D1626;
-}
-
-.demo-button {
-    -fx-background-color: #111A2B;
-}
-
-.demo-hint {
-    -fx-text-fill: #64748B;
-}
-
 .notification-footer {
     -fx-background-color: #0D1626;
 }

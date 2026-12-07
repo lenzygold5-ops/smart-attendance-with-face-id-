@@ -4,7 +4,6 @@ import com.smartcampus.App;
 import com.smartcampus.model.Admin;
 import com.smartcampus.model.Student;
 import com.smartcampus.service.AuthService;
-import com.smartcampus.util.AppConfig;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -139,7 +138,7 @@ public class LoginView extends HBox {
         return row;
     }
 
-    /** Right-hand sign-in form, including role toggle and demo shortcuts. */
+    /** Right-hand sign-in form with role toggle and credential fields. */
     private VBox buildFormSide() {
         VBox form = new VBox(0);
         form.setMaxWidth(430);
@@ -204,8 +203,6 @@ public class LoginView extends HBox {
         registerRow.setId("registerRow");
         registerRow.setAlignment(Pos.CENTER_LEFT);
 
-        VBox demo = buildDemoBox();
-
         HBox footer = new HBox(6, new Label("Protected by BCrypt password hashing."));
         footer.getStyleClass().add("auth-footer");
 
@@ -248,8 +245,6 @@ public class LoginView extends HBox {
                 gap(14),
                 registerRow,
                 gap(14),
-                demo,
-                gap(14),
                 footer
         );
 
@@ -261,58 +256,6 @@ public class LoginView extends HBox {
         wrapper.setMaxWidth(600);
         wrapper.getStyleClass().add("login-form-side");
         return wrapper;
-    }
-
-    /** Demo credentials box shown when demo mode is enabled. */
-    private VBox buildDemoBox() {
-        if (!AppConfig.getBoolean("demo.enabled", true)) {
-            return new VBox();
-        }
-        Label heading = new Label("DEMO ACCESS");
-        heading.getStyleClass().add("demo-heading");
-        Button student = demoButton("Student", "student@campus.edu / student123", false);
-        Button admin = demoButton("Admin", "admin / admin123", true);
-        HBox buttons = new HBox(8, student, admin);
-        Label hint = new Label("Click a card to fill the form instantly.");
-        hint.getStyleClass().add("demo-hint");
-        VBox box = new VBox(9, heading, buttons, hint);
-        box.getStyleClass().add("demo-box");
-        return box;
-    }
-
-    /** One-click demo login button for a role. */
-    private Button demoButton(String role, String credentials, boolean admin) {
-        Label roleLabel = new Label(role);
-        roleLabel.getStyleClass().add("demo-role");
-        Label creds = new Label(credentials);
-        creds.getStyleClass().add("demo-credentials");
-        VBox content = new VBox(2, roleLabel, creds);
-        Button button = new Button();
-        button.setGraphic(content);
-        button.getStyleClass().add("demo-button");
-        button.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(button, Priority.ALWAYS);
-        button.setOnAction(event -> fillDemo(admin));
-        return button;
-    }
-
-    /** Fills the form with the demo account for the chosen role. */
-    private void fillDemo(boolean admin) {
-        adminMode = admin;
-        if (admin) {
-            identifierField.setText("admin");
-            passwordField.setText("admin123");
-        } else {
-            identifierField.setText("student@campus.edu");
-            passwordField.setText("student123");
-        }
-        // Toggle the matching tab visually by selecting the button in the switch.
-        HBox switchBox = (HBox) lookup(".role-switch");
-        if (switchBox != null && switchBox.getChildren().size() == 2) {
-            ((ToggleButton) switchBox.getChildren().get(admin ? 1 : 0)).setSelected(true);
-        }
-        identifierLabel.setText(admin ? "Username or email" : "Matric number or email");
-        hideError();
     }
 
     /** Validates input, signs in off the FX thread and routes to the right home. */
