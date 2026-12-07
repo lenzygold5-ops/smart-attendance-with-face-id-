@@ -112,7 +112,8 @@ The ZIP contains the launcher script and every runtime dependency:
 
 ```text
 Smart Campus Assistant/
-├── SmartCampusAssistant.bat   # starts the bundled portable MySQL (if present) and launches the app
+├── SmartCampusAssistant.vbs   # silent launcher — double-click this (no terminal window)
+├── SmartCampusAssistant.bat   # console launcher, useful when diagnosing startup errors
 └── lib/                        # smart-campus-assistant-<version>.jar + all runtime dependencies
 ```
 
@@ -127,12 +128,13 @@ To run a downloaded copy:
 2. Place the portable MySQL distribution inside a `tools\` folder next to the launcher if you
    want the automatic database start — the launcher runs `tools\start-db.ps1` when present.
 3. Install Java 21 (JDK or JetBrains Runtime) and set `JAVA_HOME`.
-4. Run `SmartCampusAssistant.bat`.
+4. Double-click `SmartCampusAssistant.vbs`. Use `SmartCampusAssistant.bat` only when you need
+   to see console output.
 
 ## Native Windows installer
 
-The installer source lives in `installer\SmartCampusAssistant.iss`. It packages the launcher
-script and all runtime jars into a classic Windows installer (`SmartCampusAssistant-Setup.exe`).
+The installer source lives in `installer\SmartCampusAssistant.iss`. It packages the launchers
+and all runtime jars into a classic Windows installer (`SmartCampusAssistant-Setup.exe`).
 
 Build it with [Inno Setup](https://jrsoftware.org/) installed:
 
@@ -141,7 +143,8 @@ ISCC.exe /S "C:\Path\To\SmartCampusAssistant\installer\SmartCampusAssistant.iss"
 ```
 
 The installer installs to `C:\Program Files\Smart Campus Assistant` and adds a Start Menu
-entry.
+entry. The shortcuts start `SmartCampusAssistant.vbs`, so the app opens without a terminal
+window; `SmartCampusAssistant.bat` is still installed for troubleshooting.
 
 The same ZIP is attached to a GitHub Release whenever a `v*` tag is pushed (see
 `.github/workflows/release.yml`).
@@ -301,6 +304,7 @@ automatically when MySQL is not reachable.
 
 | Problem | Fix |
 | --- | --- |
+| A black terminal window appears at startup | Start `SmartCampusAssistant.vbs` (Start Menu/desktop shortcut does this automatically). The `.bat` intentionally shows a console for diagnostics. |
 | App says the database is not reachable | Run `tools\start-db.ps1`, then press **Retry connection**. |
 | Port 3307 is already in use | Stop the other MySQL instance or change the port in `tools\my.ini`, `db.properties` and `src/main/resources/db.properties`. |
 | `JAVA_HOME` or JavaFX errors | Point `JAVA_HOME` at a JDK 21+ installation. Use `run.bat` / `SmartCampusAssistant.bat`, which load JavaFX on the module path. Never run `com.smartcampus.App` directly. |

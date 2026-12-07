@@ -13,6 +13,7 @@
             <outputDirectory>/</outputDirectory>
             <includes>
                 <include>SmartCampusAssistant.bat</include>
+                <include>SmartCampusAssistant.vbs</include>
             </includes>
         </fileSet>
         <fileSet>

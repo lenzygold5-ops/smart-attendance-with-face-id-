@@ -8,6 +8,7 @@ rem  else (OpenCV, MySQL, OpenPDF, ...) stays on the classpath.
 rem ===========================================================================
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
+set "HIDDEN=%~1"
 
 rem --- 1. Locate a Java 21+ runtime -----------------------------------------
 set "JAVA_EXE="
@@ -46,7 +47,7 @@ if not defined JAVA_EXE (
 if not defined JAVA_EXE (
     echo [ERROR] Java 21 was not found.
     echo Install JDK 21 or the JetBrains Runtime, set JAVA_HOME, then try again.
-    pause
+    if /i not "%HIDDEN%"=="--hidden" pause
     exit /b 1
 )
 
@@ -73,5 +74,5 @@ if defined JFX_PATH (
 ) else (
     "%JAVA_EXE%" -cp "%~dp0lib\*" com.smartcampus.Launcher
 )
-if errorlevel 1 pause
+if errorlevel 1 if /i not "%HIDDEN%"=="--hidden" pause
 endlocal

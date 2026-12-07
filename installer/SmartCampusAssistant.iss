@@ -8,7 +8,8 @@
 ;       "C:\Users\lenzy\SmartCampusAssistant\installer\SmartCampusAssistant.iss"
 ;
 ; The installer copies the Maven Assembly layout:
-;   <install dir>\SmartCampusAssistant.bat
+;   <install dir>\SmartCampusAssistant.vbs   (silent launcher)
+;   <install dir>\SmartCampusAssistant.bat   (console launcher for diagnostics)
 ;   <install dir>\lib\*.jar
 ; ---------------------------------------------------------------------------
 
@@ -35,7 +36,9 @@ PrivilegesRequiredOverridesAllowed=dialog
 ; Source paths are resolved relative to this script's folder (installer\),
 ; hence the "..\" prefixes pointing back at the Maven project root.
 [Files]
-; Launcher script -> install root.
+; Silent launcher (no console window) -> install root.
+Source: "..\src\main\assembly\bin\SmartCampusAssistant.vbs"; DestDir: "{app}"; Flags: ignoreversion
+; Console launcher for troubleshooting -> install root.
 Source: "..\src\main\assembly\bin\SmartCampusAssistant.bat"; DestDir: "{app}"; Flags: ignoreversion
 ; Application jar -> lib\.
 Source: "..\target\smart-campus-assistant-1.0.0.jar"; DestDir: "{app}\lib"; Flags: ignoreversion
@@ -44,10 +47,10 @@ Source: "..\target\app\lib\*.jar"; DestDir: "{app}\lib"; Flags: ignoreversion
 
 ; --- [Icons] : shortcuts -------------------------------------------------
 [Icons]
-; Start Menu entry.
-Name: "{group}\Smart Campus Assistant"; Filename: "{app}\SmartCampusAssistant.bat"; IconFilename: "{app}\SmartCampusAssistant.bat"
+; Start Menu entry (VBS keeps the console hidden).
+Name: "{group}\Smart Campus Assistant"; Filename: "{app}\SmartCampusAssistant.vbs"; IconFilename: "{app}\SmartCampusAssistant.bat"
 ; Optional desktop icon.
-Name: "{userdesktop}\Smart Campus Assistant"; Filename: "{app}\SmartCampusAssistant.bat"; Tasks: desktopicon
+Name: "{userdesktop}\Smart Campus Assistant"; Filename: "{app}\SmartCampusAssistant.vbs"; IconFilename: "{app}\SmartCampusAssistant.bat"; Tasks: desktopicon
 
 ; --- [Tasks] -------------------------------------------------------------
 [Tasks]
@@ -56,9 +59,4 @@ Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "A
 ; --- [Run] : post-install behaviour --------------------------------------
 ; Launch the app after install (skipped for silent installs).
 [Run]
-Filename: "{app}\SmartCampusAssistant.bat"; Description: "Launch Smart Campus Assistant"; Flags: nowait postinstall skipifsilent
-
-; --- [UninstallRun] ------------------------------------------------------
-; Run the launcher during uninstall (needs RunOnceId to be well-defined).
-[UninstallRun]
-Filename: "{app}\SmartCampusAssistant.bat"; RunOnceId: uninstall_launcher; Flags: nowait
+Filename: "{app}\SmartCampusAssistant.vbs"; Description: "Launch Smart Campus Assistant"; Flags: nowait postinstall skipifsilent
