@@ -1,13 +1,16 @@
 <component name="ProjectRunConfigurationManager">
   <!--
-    Starts the app through the plain Launcher class.
+    Starts the app through the plain Launcher class with JavaFX on the module
+    path. This avoids both errors:
+      - "JavaFX runtime components are missing" (running App directly)
+      - "Unsupported JavaFX configuration: classes were loaded from
+         'unnamed module'" (JavaFX loaded from the classpath)
 
-    Do NOT run com.smartcampus.App directly: JavaFX refuses to start when the
-    main class itself extends Application and JavaFX is only on the classpath.
-    Launcher delegates to App in a supported way.
+    Do NOT run com.smartcampus.App directly.
   -->
   <configuration default="false" name="SmartCampusAssistant" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="com.smartcampus.Launcher" />
+    <option name="VM_PARAMETERS" value="--module-path &quot;$USER_HOME$/.m2/repository/org/openjfx/javafx-base/21.0.13/javafx-base-21.0.13-win.jar;$USER_HOME$/.m2/repository/org/openjfx/javafx-graphics/21.0.13/javafx-graphics-21.0.13-win.jar;$USER_HOME$/.m2/repository/org/openjfx/javafx-controls/21.0.13/javafx-controls-21.0.13-win.jar;$USER_HOME$/.m2/repository/org/openjfx/javafx-swing/21.0.13/javafx-swing-21.0.13-win.jar&quot; --add-modules javafx.controls,javafx.swing" />
     <module name="smart-campus-assistant" />
     <method v="2">
       <option name="Make" enabled="true" />

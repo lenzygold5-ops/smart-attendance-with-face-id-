@@ -79,10 +79,11 @@ $env:JAVA_HOME = "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 202
 
 `run.bat` detects the bundled Maven and the IntelliJ runtime automatically.
 
-> **IntelliJ users:** run the shared **SmartCampusAssistant** configuration (main class
-> `com.smartcampus.Launcher`). Never run `com.smartcampus.App` directly — that produces
-> *"JavaFX runtime components are missing"* because the main class must not extend
-> `javafx.application.Application` when JavaFX is on the classpath.
+> **IntelliJ users:** run the shared **SmartCampusAssistant** configuration. It uses
+> `com.smartcampus.Launcher` and puts the JavaFX jars on the module path, so you get neither
+> *"JavaFX runtime components are missing"* nor
+> *"Unsupported JavaFX configuration: classes were loaded from 'unnamed module'"*.
+> Never run `com.smartcampus.App` directly.
 
 ### 3. Sign in
 
@@ -304,6 +305,7 @@ automatically when MySQL is not reachable.
 
 | Problem | Fix |
 | --- | --- |
+| *"Unsupported JavaFX configuration: classes were loaded from unnamed module"* | You launched the app from the IDE without the module path. Use the **SmartCampusAssistant** run configuration, or run `run.bat` / the installed shortcut. |
 | A black terminal window appears at startup | Start `SmartCampusAssistant.vbs` (Start Menu/desktop shortcut does this automatically). The `.bat` intentionally shows a console for diagnostics. |
 | App says the database is not reachable | Run `tools\start-db.ps1`, then press **Retry connection**. |
 | Port 3307 is already in use | Stop the other MySQL instance or change the port in `tools\my.ini`, `db.properties` and `src/main/resources/db.properties`. |
