@@ -5,11 +5,13 @@ import com.smartcampus.dao.AttendanceDAO;
 import com.smartcampus.dao.CourseDAO;
 import com.smartcampus.dao.GradeDAO;
 import com.smartcampus.dao.NotificationDAO;
+import com.smartcampus.dao.ProblemReportDAO;
 import com.smartcampus.dao.RegistrationDAO;
 import com.smartcampus.dao.StudentDAO;
 import com.smartcampus.model.AttendanceStatus;
 import com.smartcampus.model.Course;
 import com.smartcampus.model.NotificationType;
+import com.smartcampus.model.ReportCategory;
 import com.smartcampus.model.Student;
 import com.smartcampus.service.GpaService;
 import com.smartcampus.util.AppConfig;
@@ -51,7 +53,9 @@ public final class DemoData {
         }
 
         StudentDAO studentDAO = new StudentDAO();
-        if (studentDAO.findByIdentifier("student@campus.edu").isPresent()) {
+        Optional<Student> existingDemo = studentDAO.findByIdentifier("student@campus.edu");
+        if (existingDemo.isPresent()) {
+            seedProblemReportsIfNeeded(existingDemo.get().id());
             return;
         }
 
@@ -79,6 +83,7 @@ public final class DemoData {
         seedGrades(studentId, courseDAO);
         seedAttendance(studentId, courseDAO);
         seedNotifications(studentId);
+        seedProblemReportsIfNeeded(studentId);
     }
 
     /** Inserts the sample course catalogue. */
@@ -196,5 +201,18 @@ public final class DemoData {
                 "Your attendance in MTH201 is 50.0%, below the 75% requirement. "
                         + "Please attend the next class or speak with your adviser.",
                 NotificationType.WARNING);
+    }
+
+    /** Seeds one open support report so the demo support inbox is never empty. */
+    private static void seedProblemReportsIfNeeded(int studentId) throws SQLException {
+        ProblemReportDAO dao = new ProblemReportDAO();
+        if (dao.countForStudent(studentId) > 0) {
+            return;
+        }
+        dao.create(studentId, ReportCategory.ATTENDANCE,
+                "CSC202 attendance missing for two classes",
+                "My attendance page shows only four of the last six CSC202 classes. I was in class "
+                        + "on Monday and Tuesday but those days are not listed. Please check the kiosk "
+                        + "records and update my attendance.");
     }
 }

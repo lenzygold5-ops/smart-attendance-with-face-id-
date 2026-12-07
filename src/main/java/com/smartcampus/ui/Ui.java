@@ -162,10 +162,10 @@ public final class Ui {
             return "badge-muted";
         }
         return switch (status.toLowerCase()) {
-            case "present", "a", "active", "success" -> "badge-success";
-            case "late", "warning" -> "badge-warning";
+            case "present", "a", "active", "success", "resolved" -> "badge-success";
+            case "late", "warning", "open" -> "badge-warning";
             case "absent", "f", "danger" -> "badge-danger";
-            case "info" -> "badge-info";
+            case "info", "in progress", "in_progress" -> "badge-info";
             default -> "badge-muted";
         };
     }

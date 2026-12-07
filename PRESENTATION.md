@@ -4,10 +4,10 @@
 
 > Smart Campus Assistant is a desktop campus management system that replaces paper
 > attendance and scattered student records. Students register courses, view grades and
-> GPA, and enrol their face once. Lecturers mark attendance from a face-recognition
-> kiosk, so students cannot check themselves in. Administrators manage students,
-> courses, grades, staff accounts and branded PDF reports from one JavaFX application
-> backed by MySQL and OpenCV.
+> GPA, enrol their face and raise support reports. Lecturers mark attendance from a
+> face-recognition kiosk, so students cannot check themselves in. Administrators manage
+> students, courses, grades, staff accounts, support tickets and branded PDF reports
+> from one JavaFX application backed by MySQL and OpenCV.
 
 ---
 
@@ -20,6 +20,8 @@
 - Test one password login as student and one as admin, then sign out.
 - Pre-generate one transcript so the Reports page is not empty:
   **Admin → Reports → select a student → Transcript PDF**.
+- Confirm the demo student has one open report under **Report a Problem**, and that the
+  admin **Support** inbox lists it.
 - Keep these accounts ready:
   - Student: `student@campus.edu` / `student123`
   - Admin: `admin` / `admin123`
@@ -27,7 +29,7 @@
 
 ---
 
-## Live demo script (about 7–8 minutes)
+## Live demo script (about 8–9 minutes)
 
 ### 1. Launch — 15 seconds
 
@@ -63,7 +65,9 @@ Open **Grades & GPA**.
 
 > "Results are stored per semester and converted with the Nigerian 5-point scale:
 > A = 5 points down to F = 0. The app computes weighted GPA, CGPA and the degree
-> classification automatically."
+> classification automatically. This page is read-only for students — scores are
+> recorded and corrected only from the admin Grades page, so nobody can edit their
+> own result."
 
 ### 6. Attendance + QR backup — 45 seconds
 
@@ -77,7 +81,21 @@ Optional: click **QR backup pass**, choose a course, click **Generate pass**, th
 **Copy token**. Mention the admin can validate that token from **Attendance → QR
 check-in**.
 
-### 7. Face ID enrolment — 45 seconds
+### 7. Report a problem — 45 seconds
+
+Open **Report a Problem**.
+
+> "Students can raise an issue here instead of emailing the registry. The demo student
+> already has an open report about missing CSC202 attendance. Each report gets a
+> reference and a status: open, in progress or resolved. Students can read the response,
+> but they cannot resolve their own report."
+
+Optional: submit a live report — category **Facilities & IT**, subject
+"Projector not working in Lab 2", description "The projector in Lab 2 will not power on.
+The class of 40 students cannot see the slides." Click **Submit report** and point out
+the new reference. You will answer it from the admin inbox later.
+
+### 8. Face ID enrolment — 45 seconds
 
 Open **Face ID** (student).
 
@@ -87,32 +105,46 @@ Open **Face ID** (student).
 Optional: click **Open enrollment camera**, show the live preview, capture one sample.
 Do not wait for all 30 during the presentation.
 
-### 8. Switch to admin — 30 seconds
+### 9. Switch to admin — 30 seconds
 
 Sign out, then sign in as `admin` / `admin123`.
 
 > "The navigation changes with the role. Students never see administration pages,
 > and sub-admins see a reduced menu."
 
-### 9. Admin overview — 45 seconds
+### 10. Admin overview — 45 seconds
 
 > "KPIs for the whole campus: students, courses, attendance rate, students at risk and
-> recent activity. This is the registrar's morning view."
+> open support reports. This is the registrar's morning view."
 
-### 10. Students and courses — 45 seconds
+### 11. Students and courses — 45 seconds
 
 Open **Students**, search for the demo student, then open **Courses**.
 
 > "Admins can add or edit students and courses. Face status is visible per student,
 > so staff know who still needs to enrol."
 
-### 11. Grades — 30 seconds
+### 12. Grades — 30 seconds
 
 Open **Grades**, pick a student and a course.
 
-> "When a result is entered here, the student's GPA and dashboard update immediately."
+> "This is the only place a score can be entered or corrected. When a result is saved,
+> the student's GPA and dashboard update immediately — and the student's own grades page
+> stays read-only."
 
-### 12. Face kiosk — 1.5 minutes
+### 13. Support inbox — 45 seconds
+
+Open **Support**, keep **All statuses** or choose **Open**, then open the report about
+CSC202 or the live Lab 2 report you just submitted.
+
+> "Staff see every student report with the student's name, category and full
+> description. I can move it to in progress, write a response and save. That sends an
+> in-app notification to the student immediately."
+
+Set the status to **In progress**, write a short response such as "We have logged this
+with the lab technician and will update you by Friday.", and click **Save update**.
+
+### 14. Face kiosk — 1.5 minutes
 
 Open **Face Kiosk**, select a course, click **Start kiosk**.
 
@@ -123,7 +155,7 @@ Open **Face Kiosk**, select a course, click **Start kiosk**.
 If the camera is not available, show the kiosk page and explain the flow, then use
 **Attendance → Manual entry** as the fallback.
 
-### 13. Reports — 1 minute
+### 15. Reports — 1 minute
 
 Open **Reports**, select the student, click **Transcript PDF**, then open the generated
 file. Repeat briefly with **Attendance PDF**.
@@ -131,7 +163,7 @@ file. Repeat briefly with **Attendance PDF**.
 > "Reports are generated locally as branded PDFs: transcripts, attendance reports and
 > one-page student summaries. The registrar can open the folder directly."
 
-### 14. Administrators / sub-admins — 45 seconds
+### 16. Administrators / sub-admins — 45 seconds
 
 Open **Administrators**.
 
@@ -139,7 +171,7 @@ Open **Administrators**.
 > data but cannot create other admins. Staff can enrol their own face for sign-in,
 > and staff faces are kept in a separate model from student attendance."
 
-### 15. Close — 20 seconds
+### 17. Close — 20 seconds
 
 > "The project ships with 24 automated tests, a Windows installer, a portable ZIP and
 > a GitHub release workflow. The architecture is layered — UI, services, DAOs and
@@ -152,11 +184,13 @@ Open **Administrators**.
 1. **Title** — Smart Campus Assistant, team, course.
 2. **Problem** — manual attendance, proxy check-ins, scattered records.
 3. **Solution** — one portal for students, lecturers and administrators.
-4. **Key features** — face sign-in, kiosk attendance, GPA, reports, sub-admins, QR backup.
+4. **Key features** — face sign-in, kiosk attendance, read-only student results,
+   GPA, reports, sub-admins, QR backup, student support reports.
 5. **Architecture** — JavaFX UI → services → DAOs → MySQL; OpenCV/JavaCV for faces.
 6. **Face pipeline** — Haar detection → grayscale/equalise → 200×200 → LBPH → threshold.
-7. **Security and roles** — BCrypt, role-based navigation, kiosk-only attendance,
-   HMAC-signed QR, local face storage.
+7. **Security and roles** — BCrypt, role-based navigation, staff-only grade entry,
+   kiosk-only attendance, HMAC-signed QR, local face storage, staff-controlled report
+   resolution.
 8. **Demo** — the live flow above.
 9. **Quality and deliverables** — 24 tests, installer, portable ZIP, CI release.
 10. **Limitations and future work** — lighting sensitivity, LBPH vs deep embeddings,
@@ -177,6 +211,16 @@ staff models are separate.
 The kiosk can only be started from an administrator/lecturer account. Students can
 enrol their face, but they cannot open the kiosk or mark themselves present. QR backup
 passes are signed and expire at the end of the day.
+
+**Can students edit their own grades?**
+No. The student **Grades & GPA** page is read-only. Scores are entered and corrected
+only from the administrator **Grades** page, which is never shown to students.
+
+**How do students report a problem?**
+They open **Report a Problem**, choose a category, describe the issue and submit it. The
+report receives a reference such as `RPT-0007`. Staff answer it from the admin **Support**
+inbox; the student sees the status and response and receives an in-app notification.
+Students cannot resolve their own report.
 
 **Where are face images stored?**
 Locally under the app's data folder. The database stores file paths and labels, not
@@ -201,8 +245,8 @@ BCrypt with per-password salts. Plain-text passwords are never stored.
 
 **How was it tested?**
 24 JUnit tests covering GPA, attendance, QR token validation, password hashing and a
-database smoke test, plus manual end-to-end checks of enrolment, kiosk attendance and
-PDF generation.
+database smoke test, plus manual end-to-end checks of enrolment, kiosk attendance,
+problem reports and PDF generation.
 
 **What are the limitations?**
 LBPH is sensitive to lighting and pose; there is no liveness detection yet; the demo
@@ -230,5 +274,5 @@ email/SMS notifications, and a web dashboard for remote access.
 ## Closing line
 
 > "Smart Campus Assistant shows how a small, well-structured desktop application can
-> combine identity, attendance and academic records securely — with a face-recognition
-> kiosk that staff control and students cannot game."
+> combine identity, attendance, academic records and student support securely — with a
+> face-recognition kiosk that staff control and students cannot game."

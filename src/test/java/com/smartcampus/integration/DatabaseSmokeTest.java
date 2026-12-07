@@ -4,6 +4,7 @@ import com.smartcampus.dao.AdminDAO;
 import com.smartcampus.dao.AttendanceDAO;
 import com.smartcampus.dao.CourseDAO;
 import com.smartcampus.dao.GradeDAO;
+import com.smartcampus.dao.ProblemReportDAO;
 import com.smartcampus.dao.RegistrationDAO;
 import com.smartcampus.dao.StudentDAO;
 import com.smartcampus.db.Database;
@@ -14,11 +15,15 @@ import com.smartcampus.model.AttendanceStatus;
 import com.smartcampus.model.AttendanceSummary;
 import com.smartcampus.model.Course;
 import com.smartcampus.model.GradeRecord;
+import com.smartcampus.model.ProblemReport;
+import com.smartcampus.model.ReportCategory;
+import com.smartcampus.model.ReportStatus;
 import com.smartcampus.model.Student;
 import com.smartcampus.service.AttendanceService;
 import com.smartcampus.service.AuthService;
 import com.smartcampus.service.GpaService;
 import com.smartcampus.service.NotificationService;
+import com.smartcampus.service.ProblemReportService;
 import com.smartcampus.service.QrService;
 import com.smartcampus.service.ReportService;
 import com.smartcampus.util.PasswordUtil;
@@ -55,6 +60,8 @@ class DatabaseSmokeTest {
     private static final AttendanceService attendanceService = new AttendanceService();
     private static final NotificationService notificationService = new NotificationService();
     private static final ReportService reportService = new ReportService();
+    private static final ProblemReportDAO problemReportDAO = new ProblemReportDAO();
+    private static final ProblemReportService problemReportService = new ProblemReportService();
 
     @BeforeAll
     static void startDatabase() throws Exception {
@@ -190,6 +197,23 @@ class DatabaseSmokeTest {
             assertEquals(4, updated.gradePoint());
             assertTrue(gradeDAO.findAll(matric).size() >= 1);
 
+            ProblemReport ticket = problemReportService.submit(studentId, ReportCategory.ACADEMIC,
+                    "Missing result for " + courseCode,
+                    "The result for this course is not visible on my grades page. Please check.");
+            assertEquals(ReportStatus.OPEN, ticket.status());
+            assertEquals(1, problemReportDAO.findByStudent(studentId).size());
+            assertEquals(1, problemReportService.search(courseCode, ReportStatus.OPEN).size(),
+                    "The staff inbox must filter reports by status.");
+            problemReportService.respond(ticket, ReportStatus.RESOLVED,
+                    "The result has been recorded and is now visible.");
+            assertEquals(1, problemReportService.search(courseCode, ReportStatus.RESOLVED).size(),
+                    "A resolved report must move out of the open filter.");
+            ProblemReport answered = problemReportDAO.findByStudent(studentId).get(0);
+            assertEquals(ReportStatus.RESOLVED, answered.status());
+            assertEquals("The result has been recorded and is now visible.", answered.adminResponse());
+            assertTrue(notificationService.unreadCount(studentId) >= 1,
+                    "Submitting and answering a report must notify the student.");
+
             reports.add(reportService.transcript(student, gradeDAO.findByStudent(studentId)));
             reports.add(reportService.attendanceReport(student,
                     attendanceDAO.summariesForStudent(studentId),
@@ -215,6 +239,8 @@ class DatabaseSmokeTest {
                     "Deleting a student must cascade to attendance.");
             assertTrue(gradeDAO.findByStudent(studentId).isEmpty(),
                     "Deleting a student must cascade to grades.");
+            assertTrue(problemReportDAO.findByStudent(studentId).isEmpty(),
+                    "Deleting a student must cascade to problem reports.");
             assertEquals(0, registrationDAO.countForStudent(studentId));
             studentId = -1;
 

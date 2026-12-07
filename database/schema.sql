@@ -96,6 +96,22 @@ CREATE TABLE IF NOT EXISTS admin_face_data (
     INDEX idx_admin_face_admin (admin_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS problem_reports (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    student_id      INT NOT NULL,
+    category        ENUM('ACADEMIC','ATTENDANCE','FACE_ID','REGISTRATION','ACCOUNT','FACILITIES','OTHER')
+                    NOT NULL DEFAULT 'OTHER',
+    subject         VARCHAR(120) NOT NULL,
+    description     TEXT NOT NULL,
+    status          ENUM('OPEN','IN_PROGRESS','RESOLVED') NOT NULL DEFAULT 'OPEN',
+    admin_response  TEXT NULL,
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_report_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    INDEX idx_reports_student (student_id, created_at),
+    INDEX idx_reports_status (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS notifications (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     student_id   INT NOT NULL,

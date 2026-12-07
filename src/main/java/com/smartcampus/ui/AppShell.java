@@ -13,6 +13,7 @@ import com.smartcampus.ui.admin.AdminCoursesView;
 import com.smartcampus.ui.admin.AdminGradesView;
 import com.smartcampus.ui.admin.AdminOverviewView;
 import com.smartcampus.ui.admin.AdminStudentsView;
+import com.smartcampus.ui.admin.AdminSupportView;
 import com.smartcampus.ui.admin.AdminUsersView;
 import com.smartcampus.ui.admin.ReportsView;
 import javafx.animation.FadeTransition;
@@ -102,12 +103,14 @@ public class AppShell extends StackPane implements Disposable {
             pageTitles.put("courses", "Course Registration");
             pageTitles.put("grades", "Grades & GPA");
             pageTitles.put("attendance", "Attendance");
+            pageTitles.put("reports", "Report a Problem");
             pageTitles.put("face", "Face ID Registration");
 
             pageSubtitles.put("dashboard", "Your academic snapshot at a glance");
             pageSubtitles.put("courses", "Enrol in courses and manage your semester load");
             pageSubtitles.put("grades", "Scores, GPA and classification");
             pageSubtitles.put("attendance", "Class presence, warnings and backup QR passes");
+            pageSubtitles.put("reports", "Tell support what went wrong and track the response");
             pageSubtitles.put("face", "Enrol your face for sign-in and in-class attendance");
         } else {
             pageTitles.put("admin-overview", "Admin Dashboard");
@@ -116,6 +119,7 @@ public class AppShell extends StackPane implements Disposable {
             pageTitles.put("admin-attendance", "Attendance Records");
             pageTitles.put("admin-grades", "Grade Records");
             pageTitles.put("admin-reports", "Reports");
+            pageTitles.put("admin-support", "Student Support");
             pageTitles.put("admin-face", "Face Check-in Kiosk");
             pageTitles.put("admin-users", Session.admin().isSuperAdmin()
                     ? "Administrators" : "My Account");
@@ -126,6 +130,7 @@ public class AppShell extends StackPane implements Disposable {
             pageSubtitles.put("admin-attendance", "Live records, manual entries and QR check-in");
             pageSubtitles.put("admin-grades", "All recorded results and score corrections");
             pageSubtitles.put("admin-reports", "Generate PDF transcripts, attendance and summaries");
+            pageSubtitles.put("admin-support", "Student problem reports and staff responses");
             pageSubtitles.put("admin-face", "Recognize students and mark attendance automatically");
             pageSubtitles.put("admin-users", Session.admin().isSuperAdmin()
                     ? "Staff accounts, sub-admins and Face ID sign-in"
@@ -160,6 +165,7 @@ public class AppShell extends StackPane implements Disposable {
                     navButton("courses", "My Courses", Icons.BOOK),
                     navButton("grades", "Grades & GPA", Icons.CHART),
                     navButton("attendance", "Attendance", Icons.CALENDAR),
+                    navButton("reports", "Report a Problem", Icons.ALERT),
                     navButton("face", "Face ID", Icons.FACE)
             );
         } else {
@@ -170,6 +176,7 @@ public class AppShell extends StackPane implements Disposable {
                     navButton("admin-attendance", "Attendance", Icons.CALENDAR),
                     navButton("admin-grades", "Grades", Icons.CHART),
                     navButton("admin-reports", "Reports", Icons.FILE),
+                    navButton("admin-support", "Support", Icons.ALERT),
                     navButton("admin-face", "Face Kiosk", Icons.FACE),
                     navButton("admin-users", Session.admin().isSuperAdmin()
                             ? "Administrators" : "My Account", Icons.USERS)
@@ -474,6 +481,7 @@ public class AppShell extends StackPane implements Disposable {
             case "courses" -> new CoursesView(this);
             case "grades" -> new GradesView(this);
             case "attendance" -> new AttendanceView(this);
+            case "reports" -> new ReportProblemView(this);
             case "face" -> new FaceView(this, false);
             case "admin-overview" -> new AdminOverviewView(this);
             case "admin-students" -> new AdminStudentsView(this);
@@ -481,6 +489,7 @@ public class AppShell extends StackPane implements Disposable {
             case "admin-attendance" -> new AdminAttendanceView(this);
             case "admin-grades" -> new AdminGradesView(this);
             case "admin-reports" -> new ReportsView(this);
+            case "admin-support" -> new AdminSupportView(this);
             case "admin-face" -> new FaceView(this, true);
             case "admin-users" -> new AdminUsersView(this);
             default -> throw new IllegalArgumentException("Unknown page: " + key);

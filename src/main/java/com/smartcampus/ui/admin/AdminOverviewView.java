@@ -4,6 +4,7 @@ import com.smartcampus.dao.AttendanceDAO;
 import com.smartcampus.dao.CourseDAO;
 import com.smartcampus.dao.FaceDAO;
 import com.smartcampus.dao.GradeDAO;
+import com.smartcampus.dao.ProblemReportDAO;
 import com.smartcampus.dao.RegistrationDAO;
 import com.smartcampus.dao.StudentDAO;
 import com.smartcampus.model.AttendanceStatus;
@@ -21,6 +22,7 @@ import javafx.scene.chart.PieChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -48,6 +50,7 @@ public class AdminOverviewView extends VBox {
     private final GradeDAO gradeDAO = new GradeDAO();
     private final RegistrationDAO registrationDAO = new RegistrationDAO();
     private final FaceDAO faceDAO = new FaceDAO();
+    private final ProblemReportDAO problemReportDAO = new ProblemReportDAO();
 
     private final StatCard studentsCard = new StatCard("Students", "0", "Registered on campus",
             "accent-indigo", Icons.USERS);
@@ -67,6 +70,8 @@ public class AdminOverviewView extends VBox {
             "accent-violet", Icons.CALENDAR);
     private final StatCard unknownFacesCard = new StatCard("Unknown faces", "0", "Unrecognized scans",
             "accent-slate", Icons.CAMERA);
+    private final StatCard supportCard = new StatCard("Open reports", "0", "Student issues awaiting a reply",
+            "accent-amber", Icons.ALERT);
 
     private final BarChart<String, Number> levelChart;
     private final PieChart attendanceChart = new PieChart();
@@ -133,7 +138,7 @@ public class AdminOverviewView extends VBox {
 
         List<StatCard> cards = List.of(studentsCard, coursesCard, attendanceCard,
                 gpaCard, faceCard, presentTodayCard, absentTodayCard,
-                attendanceRateCard, unknownFacesCard);
+                attendanceRateCard, unknownFacesCard, supportCard);
         for (int i = 0; i < cards.size(); i++) {
             StatCard card = cards.get(i);
             card.setMaxWidth(Double.MAX_VALUE);
@@ -147,7 +152,8 @@ public class AdminOverviewView extends VBox {
         filler.setMaxWidth(Double.MAX_VALUE);
         filler.setAlignment(Pos.CENTER_LEFT);
         GridPane.setHgrow(filler, Priority.ALWAYS);
-        grid.add(filler, 2, 2);
+        GridPane.setColumnSpan(filler, 2);
+        grid.add(filler, 1, 3);
         return grid;
     }
 
@@ -177,8 +183,9 @@ public class AdminOverviewView extends VBox {
         Button courses = actionButton("Course catalogue", Icons.BOOK, "admin-courses");
         Button attendance = actionButton("Attendance records", Icons.CALENDAR, "admin-attendance");
         Button reports = actionButton("Generate reports", Icons.FILE, "admin-reports");
+        Button support = actionButton("Support inbox", Icons.ALERT, "admin-support");
         Button kiosk = actionButton("Open face kiosk", Icons.FACE, "admin-face");
-        HBox actions = new HBox(10, students, courses, attendance, reports, kiosk);
+        FlowPane actions = new FlowPane(10, 10, students, courses, attendance, reports, support, kiosk);
         actions.setAlignment(Pos.CENTER_LEFT);
         return Ui.card(12, title, actions);
     }
@@ -247,6 +254,10 @@ public class AdminOverviewView extends VBox {
                     ? "Of today's check-ins, " + (markedToday - absentToday) + " were present or late."
                     : "No check-ins recorded today");
             unknownFacesCard.setValue(String.valueOf(FaceRecognitionService.unknownRecognitions()));
+            int openReports = problemReportDAO.countOpen();
+            supportCard.setValue(String.valueOf(openReports));
+            supportCard.setHint(openReports == 1 ? "student issue awaiting a reply"
+                    : "student issues awaiting a reply");
 
             updateLevelChart();
             updateAttendanceChart();

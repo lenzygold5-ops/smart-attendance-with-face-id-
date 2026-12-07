@@ -16,10 +16,12 @@ system can be explored immediately.
 - Dashboard with CGPA, attendance, registered courses and low-attendance alerts.
 - Course registration and dropping, with duplicate and registration-window checks.
 - Results, semester GPA, CGPA and degree classification on the Nigerian 5-point scale.
+  Results are read-only for students; only staff can record or correct scores.
 - Attendance history, per-course percentages and low-attendance warnings.
 - Face enrollment for sign-in and in-class attendance; attendance itself is marked by a
   lecturer in the Face Check-in Kiosk, never by the student from this page.
 - Signed QR backup passes for days when the camera is unavailable.
+- Problem reports: submit an issue, track its status and read the support response.
 - In-app notifications, dark mode and a responsive JavaFX interface.
 
 ### Administrator portal
@@ -31,6 +33,7 @@ system can be explored immediately.
 - Attendance administration with filters, manual entry, QR check-in and deletion.
 - Grade administration with edit/delete and result recording for registered students.
 - PDF centre for transcripts, attendance reports and one-page student summaries.
+- Student support inbox: review problem reports, change their status and reply to the student.
 - Face check-in kiosk that marks students present automatically.
 - Staff administration: super admins create sub-admins, and each staff member can enrol a
   Face ID for password-free sign-in.
@@ -221,6 +224,26 @@ Reports open with the system PDF viewer from the same page.
 
 ---
 
+## Student support reports
+
+Students use **Report a Problem** in the sidebar to raise an issue about academics,
+attendance, Face ID, course registration, their account, facilities or anything else.
+Each report gets a reference such as `RPT-0007` and moves through three states:
+
+| Status | Meaning |
+| --- | --- |
+| **Open** | Submitted and waiting for a staff reply. |
+| **In progress** | A staff member is investigating. |
+| **Resolved** | Staff have answered and closed the report. |
+
+Students can read their own reports and the staff response but cannot change the status
+or write the response. Staff use **Support** in the admin sidebar to search the inbox,
+filter by status, open a report and send an update. Saving an update creates an in-app
+notification for the student who raised it. Reports are deleted automatically if the
+student account is removed.
+
+---
+
 ## Project structure
 
 ```text
@@ -234,7 +257,7 @@ SmartCampusAssistant/
 │  ├─ dao/                        JDBC data access objects
 │  ├─ db/                         Connection bootstrap and demo seeding
 │  ├─ model/                      Records and enums
-│  ├─ service/                    Auth, GPA, attendance, QR, face, reports
+│  ├─ service/                    Auth, GPA, attendance, QR, face, reports, support
 │  ├─ ui/                         Student screens and application shell
 │  ├─ ui/admin/                   Administrator screens
 │  └─ util/                       Config, session, theme, passwords
@@ -296,8 +319,8 @@ $env:JAVA_HOME = "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 202
 The test suite covers grading boundaries, GPA weighting, attendance percentages,
 password hashing, QR signing/validation, and an end-to-end student lifecycle against
 MySQL (registration, login, course registration, attendance, notifications, QR check-in,
-grade updates, PDF generation and cascading deletion). Database tests are skipped
-automatically when MySQL is not reachable.
+grade updates, problem reports, PDF generation and cascading deletion). Database tests are
+skipped automatically when MySQL is not reachable.
 
 ---
 
