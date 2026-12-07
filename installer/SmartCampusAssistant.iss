@@ -59,4 +59,6 @@ Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "A
 ; --- [Run] : post-install behaviour --------------------------------------
 ; Launch the app after install (skipped for silent installs).
 [Run]
-Filename: "{app}\SmartCampusAssistant.vbs"; Description: "Launch Smart Campus Assistant"; Flags: nowait postinstall skipifsilent
+; A .vbs file cannot be passed to CreateProcess directly (error 193), so start
+; it through wscript.exe, exactly like double-clicking it in Explorer.
+Filename: "{sys}\wscript.exe"; Parameters: """{app}\SmartCampusAssistant.vbs"""; WorkingDir: "{app}"; Description: "Launch Smart Campus Assistant"; Flags: nowait postinstall skipifsilent
